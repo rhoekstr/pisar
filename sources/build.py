@@ -23,7 +23,7 @@ from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import ttProgram
 
 import metrics as M
-from glyphs import G
+from glyphs import BOLD, G
 from pen import soften
 from styles import embolden, slant
 
@@ -61,7 +61,7 @@ def draw(key, bold, italic):
     if path is None:
         return width, None
     if bold:
-        path = embolden(path, key)
+        path = embolden(BOLD.get(key, path), key)
     path = soften(path, 5, 8) if key in SMALL_MARKS else soften(path)
     if italic:
         path = slant(path)

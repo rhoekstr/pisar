@@ -1,7 +1,8 @@
 """Lowercase, figures and punctuation, plus the assembled glyph set G.
 
 G maps a character (or 'A.plain') to (advance width, unsoftened path). Widths are given in grid
-units, so an off-grid width cannot be written by accident.
+units, so an off-grid width cannot be written by accident. BOLD holds the few characters that need
+their own bold drawing. Change both when you change one of those.
 """
 
 import math
@@ -33,8 +34,8 @@ bowlR = lambda: stroke([(SL + 12, 345, 90, 44), (318, T, 0), (504, 270, -90), (3
 g(
     "a",
     4,
-    stroke([(112, 408, 62), (302, T, 0), (480, 356, -90), (480, 0, -90)]),
-    stroke([(480, 322, 180, 70), (278, 306, 188, 82), (94, 158, -90, 112), (248, B, 0, 90), (470, 190, 80, 44)]),
+    stroke([(140, 428, 54), (302, T, 0), (476, 346, -90), (476, 0, -90)]),
+    stroke([(470, 284, 180, 72), (288, 268, 188, 82), (92, 144, -90, 114), (252, B, 0, 90), (460, 176, 74, 44)]),
 )
 g("b", 4, stem(SL, 0, ASC, flag=36), bowlR())
 g("c", 4, stroke([(494, 392, 118), (312, T, 180), (98, 270, -90), (312, B, 0), (496, 146, 60)], cut0=NIB))
@@ -73,6 +74,7 @@ g(
             (190, 74, 32, 60),
         ]
     ),
+    poly((186, 84), (236, 84), (236, 48), (212, 48), (194, 38)),  # clean corner where the loop closes
 )
 g("h", 4, stem(SL, 0, ASC, flag=36), arch(SL, SR))
 g("i", 2, stem(158, 0, XH, flag=52), diamond(156, 680, 88))
@@ -96,7 +98,14 @@ g(
     stroke([(118, 400, -90), (118, 150, -90), (222, B + 2, 0), (284, 50, 14)], cut1=78),
     stem(118, 380, ASC, flag=36),
 )
-g("m", 6, stem(SL, 0, XH, slope=26), arch(SL, 450), arch(450, 787))
+g(
+    "m",
+    6,
+    stem(SL, 0, XH, slope=26),
+    arch(SL, 450),
+    arch(450, 787),
+    rect(450, 300, 508, 440),  # fills the notch where the second arch leaves the middle stem
+)
 g("n", 4, stem(SL, 0, XH, slope=26), arch(SL, SR))
 g("o", 4, oval(300, 270, 262, 282))
 g("p", 4, stem(SL, DESC, XH, slope=26), bowlR())
@@ -110,9 +119,19 @@ g(
 g(
     "r",
     3,
-    stem(132, 0, XH - 16, flag=30, slope=26),
-    stroke([(146, 330, 90, 44), (318, T, 0, 100), (420, T - 24, -24, 112)], cut1=74),
-    poly((150, 440), (150, XH - 36), (190, XH - 16), (292, XH + 9), (292, 490)),
+    outline(
+        (74, 0),
+        (190, 0),
+        (190, 320),
+        (196, 404, 246, 456, 316, 456),
+        (350, 456, 378, 446, 404, 428),
+        (437, 540),
+        (404, 552, 362, 556, 324, 556),
+        (272, 556, 238, 546, 190, 524),
+        (44, 461),
+        (44, 445),
+        (60, 439, 74, 409, 74, 349),
+    ),
 )
 g(
     "s",
@@ -145,12 +164,18 @@ g("x", 4, diag(504, 0, 104, XH, 142), diag(96, 0, 496, XH, 134))
 g(
     "y",
     4,
-    half(diag(300, -20, 92, XH, 128), (512, 520), (300, -20)),
-    cut(
-        stroke(
-            [(520, XH + 20, 248.6, 108), (300, -20, 248.6, 108), (128, -170, 180, 92), (76, -164, 172, 92)], cut1=78
-        ),
-        rect(300, XH, 800, 800),
+    outline(
+        (454, XH),
+        (570, XH),
+        (358, -20),
+        (314, -136, 236, -216, 122, -216),
+        (102, -216, 82, -214, 58, -210),
+        (78, -118),
+        (96, -122, 112, -124, 128, -124),
+        (182, -124, 216, -92, 240, -30),
+        (28, XH),
+        (156, XH),
+        (303, 144),
     ),
 )
 g("z", 4, bar(70, XH - H, 530, XH, 26, 0), bar(66, 0, 536, H, 0, 26), diag(130, 0, 466, XH, 128))
@@ -162,22 +187,23 @@ for _c, _glyph in PLAIN.items():
     G[_c + ".plain"] = _glyph
 
 # --- figures (all 4 units, so columns line up)
-g("0", 4, oval(300, 360, 256, 372, v=120, h=96), diamond(300, 360, 78))
+zero = lambda r: join(oval(300, 360, 242, 372, v=116, h=96), diamond(300, 360, r))
+g("0", 4, zero(82))
 g(
     "1",
     4,
     outline(
-        (380, CAP),
-        (296, CAP),
-        (250, 654, 192, 612, 112, 586),
-        (142, 486),
-        (190, 500, 226, 520, 258, 548),
-        (258, 92),
-        (116, 92),
+        (410, CAP),
+        (326, CAP),
+        (280, 588, 182, 522, 50, 476),
+        (76, 382),
+        (180, 410, 250, 426, 292, 440),
+        (292, 90),
+        (116, 90),
         (92, 0),
         (516, 0),
-        (540, 92),
-        (380, 92),
+        (540, 90),
+        (410, 90),
     ),
 )
 g(
@@ -262,7 +288,7 @@ g(
         (40, 620),
     ),
 )
-g("8", 4, oval(300, 545, 214, 187, v=112, h=90), oval(300, 206, 248, 218, v=118, h=94))
+g("8", 4, oval(300, 560, 196, 172, v=112, h=90), oval(300, 218, 250, 230, v=118, h=94))
 
 # --- punctuation
 D = 98
@@ -364,8 +390,8 @@ g(
 g(
     "@",
     6,
-    stroke([(566, 200, 90, 80), (566, 480, 90, 80)]),
-    oval(446, 316, 170, 176, v=88, h=74),
+    stem(566, 200, 508, 80, slope=NIB),
+    oval(446, 316, 160, 176, v=88, h=74),
     stroke(
         [
             (566, 330, -90, 80),
@@ -384,7 +410,7 @@ g("`", 3, poly((110, 760), (246, 760), (330, 610), (236, 610)))
 
 
 def curly(x, size=0.76):
-    """A raised comma, reduced so that a pair stays two separate marks even in bold."""
+    """A raised comma, reduced so that a pair stays two separate marks."""
     return remap(comma(0, 0), lambda px, py: (x + px * size, 646 + py * size))
 
 
@@ -394,3 +420,16 @@ G["\u201d"] = (450, join(curly(122), curly(328)))
 G["\u201c"] = (450, flip(G["\u201d"][1], 225, 600))
 G["\u00b7"] = (300, dot(150, 300))
 G["\u2022"] = (450, diamond(225, 300, 150))
+
+# --- drawn separately for bold, where simply growing the outline would close a gap
+BOLD = {
+    "0": zero(54),
+    "i": join(cut(G["i"][1], rect(0, 570, 300, 800)), diamond(156, 692, 80)),
+    "j": join(cut(G["j"][1], rect(0, 570, 300, 800)), diamond(164, 692, 80)),
+    "!": join(diamond(150, 62, 90), poly((108, 246), (192, 246), (216, CAP + 14), (84, CAP - 32))),
+    "?": join(cut(G["?"][1], rect(0, -60, 600, 246)), diamond(286, 62, 90)),
+    '"': join(quote(126), quote(324)),
+    "\u201d": join(curly(112, 0.7), curly(338, 0.7)),
+    "%": join(oval(210, 540, 168, 180, v=88, h=74), oval(690, 180, 168, 180, v=88, h=74), diag(268, 0, 632, CAP, 84)),
+}
+BOLD["\u201c"] = flip(BOLD["\u201d"], 225, 600)

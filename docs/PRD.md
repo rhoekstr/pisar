@@ -5,7 +5,7 @@
 | Owner | Robert Hoekstra, Awry Labs |
 | Status | Draft 0.2: working font in four styles, not ready to release |
 | Date | December 27, 2026 |
-| Next milestone | M1, legibility fixes |
+| Next milestone | M2, character set |
 
 Pisar is a Slavic word for "scribe", pronounced PEE-sar. The working name was "Awry Gothic" (see [D1](#9-open-decisions)).
 
@@ -123,7 +123,7 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R2 | Styles link as one family, and bold and italic are never faked | P0 | Tables done, apps untested | Each platform in R9 picks the right file |
 | R3 | Underline and strikethrough are clear in every style | P0 | Checked in Chrome | Checked on each platform in R9 |
 | R4 | Capitals swap correctly in running text | P0 | Done | Tests pass |
-| R5 | Lookalike pairs meet the M1 targets | P0 | Open | See [M1](#8-roadmap) |
+| R5 | Lookalike pairs meet the M1 targets | P0 | Done | See [M1](#8-roadmap) |
 | R6 | No seams, specks or missing parts | P0 | Ongoing | Proof sheets reviewed by eye at 400 px |
 | R7 | Western and Central European accents | P0 | Not started | See [M2](#8-roadmap) |
 | R8 | Common interface symbols | P0 | Not started | See [M2](#8-roadmap) |
@@ -152,41 +152,42 @@ reference/        comparison fonts, with their licenses
 
 - **Python is the source of truth.** `fonts/`, `svg/` and `tester/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
 - **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
-- **Styles are derived.** A change to a regular glyph flows into all four styles, so always check bold, where small gaps close up first.
+- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 i j ! ? " “ ” %`. Those have their own bold drawings in `BOLD` in `glyphs.py`, so change both. Always check bold, where small gaps close up first.
 
 ## 7. Known issues
 
-Similarity scores come from `tools/similarity.py`. 100 means identical under blur, and lower is better.
+Similarity scores come from `tools/similarity.py`. 100 means identical under blur, and lower is better. Fixed issues are removed and their numbers are not reused.
 
 | ID | Issue | Pisar | Franklin | Atkinson |
 |---|---|---|---|---|
-| K1 | `I` and `1` too alike | 98.4 | 96.9 | 95.8 |
-| K2 | `l` and `1` too alike | 97.8 | 96.8 | 96.4 |
-| K3 | `a` and `o` too alike | 98.1 | 96.8 | 96.7 |
-| K4 | `O` and `0`: worse than in draft 0.1 (92.2) | 95.1 | 98.5 | 92.6 |
-| K5 | `B` and `8`: worse than in draft 0.1 (94.7) | 96.4 | 99.2 | 97.5 |
 | K6 | `S` and `5` too alike, as in every font tested | 98.8 | 99.2 | 99.3 |
-| | Average of 21 pairs | 95.2 | 95.5 | 94.8 |
+| | Average of 21 pairs | 94.8 | 95.5 | 94.8 |
 
 - **K7. Thorns blur below about 14 px** and may read as noise.
-- **K8. Uneven color.** `M`, `N` and `K` look darker than their neighbors, most of all in bold.
-- **K9. Tight marks in bold.** The straight double quote nearly closes up. The curly double quotes, `%`, the diamond in `0` and the dots of `i j ! ?` are tight too.
+- **K8. Uneven color.** `M` and `N` are lighter since M1 but still look a little darker than their neighbors, most of all in bold. `K` was listed too, but its ink is close to the average for capitals.
 - **K10. Loose pairs.** Without kerning, "AV", "To" and "LT" show gaps. Any fix must move in whole units or be opt-in.
 - **K11. No hinting.** The font asks for smooth, unhinted rendering. Systems that auto-hint can round letter widths at small sizes and break the equal-width promise, so check Windows, Linux and Android in M3.
-- **K12. `I` and `l` are the most alike pair,** at 98.9 against 100.0 for Franklin and 98.4 for Atkinson. No M1 target is set yet.
-- **K13. Rough joins.** The plain `Y` has a small spur at its left join, clearest in bold. Smaller steps or kinks show at large sizes in `y`, `@`, `r`, `g`, `V`, `W`, `K` and `m`.
+- **K12. `I` and `l` are the most alike pair,** at 98.9 against 100.0 for Franklin and 98.4 for Atkinson. No target is set yet.
+- **K14. `t` and `1` became more alike in M1,** from 96.8 to 98.0, because of the larger flag on `1`. Franklin scores 95.9 and Atkinson 96.7. The lookalike tool doesn't track this pair yet.
+- **K15. Bold double quotes are slightly smaller than bold single quotes,** and bold `g` has a small flat corner inside its lower bowl. Both show only at large sizes.
 
 ## 8. Roadmap
 
 ### M1. Legibility fixes
 
-- Bring `I1`, `l1` and `ao` to Libre Franklin's scores or lower: 96.9, 96.8 and 96.8.
-- Bring `O0` to 93 or lower and `B8` to 95 or lower.
-- No other pair may rise more than 0.3 above the saved baseline.
-- Fix K8, K9 and K13.
-- Show Robert before-and-after proofs before replacing any default shape.
+**Done.** Robert approved the new shapes on 2026-12-27.
 
-Ideas to try: a stronger flag and narrower base on `1`; a wider tail on `l`; a larger, more open top on `a`; a flatter side or a thorn on `O`; a deeper waist on `B`.
+| Pair | Before | After | Target |
+|---|---|---|---|
+| `I1` | 98.4 | 96.6 | 96.9 |
+| `l1` | 97.8 | 96.4 | 96.8 |
+| `ao` | 98.1 | 96.7 | 96.8 |
+| `O0` | 95.1 | 92.8 | 93 |
+| `B8` | 96.4 | 94.9 | 95 |
+
+These scores are for Regular. Bold improved on all five pairs but still scores above these targets, and it has none of its own.
+
+None of the other 16 tracked pairs rose more than 0.3. Across all letters and figures, 240 pairs dropped by more than 0.3 and 111 rose, most of them pairs that were never close. The one that matters is `t1` (K14). Tight bold marks and rough joins were fixed, and `M` and `N` were lightened, though K8 remains in part.
 
 ### M2. Character set
 

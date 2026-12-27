@@ -1,4 +1,4 @@
-"""Bold and italic derived from the regular drawings, on exactly the same widths."""
+"""Bold and italic derived from the regular drawings (or from BOLD in glyphs.py), on exactly the same widths."""
 
 import math
 import pathops
