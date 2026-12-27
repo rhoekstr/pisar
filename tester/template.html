@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pisar type tester</title>
+<meta name="description" content="A type specimen and font tester for Pisar, a draft interface sans serif with Old English capitals, diamond dots and letter widths on a six-unit grid. Type your own text, switch bold, italic, underline and strikethrough, turn the alignment grid on, and blur it beside Libre Franklin and Atkinson Hyperlegible Next. Red and white page with large lettering.">
+<style>
+@font-face{font-family:"Pisar";font-weight:400;font-style:normal;src:url(data:font/woff2;base64,@@FR@@) format("woff2")}
+@font-face{font-family:"Pisar";font-weight:700;font-style:normal;src:url(data:font/woff2;base64,@@FB@@) format("woff2")}
+@font-face{font-family:"Pisar";font-weight:400;font-style:italic;src:url(data:font/woff2;base64,@@FI@@) format("woff2")}
+@font-face{font-family:"Pisar";font-weight:700;font-style:italic;src:url(data:font/woff2;base64,@@FX@@) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-weight:500;src:url(data:font/woff2;base64,@@LFF@@) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:500;src:url(data:font/woff2;base64,@@ATF@@) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16110f);--ink:light-dark(#17120f,#f7f1ee);--red:light-dark(#c4142b,#a30f23);--blue:light-dark(#1b3fae,#9db4ff);--soft:light-dark(#fbe9e8,#2a1b1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pisar","Libre Franklin",sans-serif;font-synthesis:none;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2{font-weight:400;line-height:1.05;margin:0 0 .4em}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}
+p{max-width:66ch;margin:0 0 1em}
+input[type=range]{width:100%;height:44px;accent-color:currentColor}
+label{display:block}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--red);color:#fff}
+#text{--l:rgba(255,255,255,.22);--m:rgba(255,255,255,.75);display:block;width:100%;height:3.9em;border:0;padding:0;margin:.1em 0 .25em;background:none;color:#fff;font:400 72px/1.18 "Pisar",sans-serif;font-kerning:none;resize:vertical;border-radius:0;white-space:pre;overflow:auto}
+#text.g{background-image:linear-gradient(90deg,var(--m) 2px,transparent 2px),linear-gradient(90deg,var(--l) 1px,transparent 1px);background-size:.9em 100%,.15em 100%;background-attachment:local}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 28px;align-items:center}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:#17120f}
+.opts{display:flex;flex-wrap:wrap;gap:0 22px}
+.hero :focus-visible{outline-color:#fff}
+</style>
+<section class="hero band"><div class="in"><h1>@@FAMILY@@, draft @@VERSION@@</h1>
+<p>Click into the letters and type. Every heavy line is one m wide, and bold and italic keep the same widths.</p>
+<textarea id="text" class="g" spellcheck="false" aria-label="Sample text">Million
+Minimum
+Billing</textarea>
+<div class="ctl"><label>Size <output id="so">72</output> px<input type="range" id="size" min="16" max="200" value="72"></label>
+<div class="opts"><label class="chk"><input type="checkbox" id="sb"><b>Bold</b></label><label class="chk"><input type="checkbox" id="si"><i>Italic</i></label><label class="chk"><input type="checkbox" id="su"><u>Underline</u></label><label class="chk"><input type="checkbox" id="ss"><s>Strike</s></label><label class="chk"><input type="checkbox" id="pl">Plain capitals</label><label class="chk"><input type="checkbox" id="grid" checked>Alignment grid</label></div></div></div></section>
+<style>
+.cmp{display:grid;gap:22px;margin-top:20px}.cmp small{font-size:15px;color:var(--blue);display:block}
+.cmp div div{font-size:clamp(26px,4.4vw,50px);line-height:1.25;overflow-wrap:anywhere}
+#cmp{width:100%;font:18px/1.4 "Pisar",sans-serif;padding:11px 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
+</style>
+<section class="band"><div class="in"><h2>Blur it beside the other two</h2>
+<p>Sizes are matched by x-height, and the other two fonts use heavier weights to match these strokes. Blur is only a stand-in for reduced acuity. It doesn't imitate central or side vision loss. Libre Franklin is Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Atkinson Hyperlegible Next is Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Both are under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>.</p>
+<div class="ctl"><label>Text<input id="cmp" value="Il1 O0 B8 S5 rn m, quilted jackets"></label>
+<label>Blur <output id="bo">0</output> px<input type="range" id="blur" min="0" max="12" step="0.5" value="0"></label></div>
+<div class="cmp" id="rows"></div></div></section>
+<style>
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(140px,21%)),1fr));gap:26px 20px}.pairs b{display:block;white-space:nowrap;font-weight:400;font-size:76px;line-height:1.1}.pairs span{font-size:15px;line-height:1.35;display:block}
+.tint{background:var(--soft)}
+</style>
+<section class="band tint"><div class="in"><h2>How lookalikes are told apart</h2><div class="pairs" id="pairs"></div></div></section>
+<style>
+.map{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:start}
+.big{position:sticky;top:16px;text-align:left}.big div{font-size:clamp(180px,30vw,330px);line-height:1.22;height:1.22em;width:max-content;max-width:100%;white-space:pre;background-image:linear-gradient(90deg,var(--red) 2px,transparent 2px),linear-gradient(90deg,light-dark(#17120f33,#ffffff33) 1px,transparent 1px);background-size:.9em 100%,.15em 100%}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
+.keys button{font-family:inherit;font-size:30px;line-height:1;font-weight:inherit;font-style:inherit;font-feature-settings:inherit;height:56px;border:0;background:var(--soft);color:var(--ink);cursor:pointer;border-radius:0}.keys button[aria-pressed=true]{background:var(--red);color:#fff}
+@media(max-width:600px){.map{grid-template-columns:minmax(0,1fr)}.big{position:static}}
+</style>
+<section class="band"><div class="in"><h2>Every character so far</h2><p>These follow the bold, italic and plain capital switches at the top.</p><div class="map" id="map"><div class="big"><div id="one">g</div><p id="info"></p></div><div class="keys" id="keys"></div></div></div></section>
+<style>
+.ui{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
+.pane{background:#fff;color:#17120f;padding:20px 22px;font-size:15px;line-height:1.45}.pane h3{font-size:22px;font-weight:700;margin:0 0 10px;line-height:1.2}
+.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #17120f2e}.row span:last-child{color:#c4142b;white-space:nowrap}.row small{display:block;font-size:13px;color:#5b4f4a}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btns span{padding:11px 16px;background:#17120f;color:#fff;font-weight:700}.btns span+span{background:none;color:#17120f;box-shadow:inset 0 0 0 2px #17120f}
+.caps{font-size:26px;line-height:1.35}.caps small{display:block;font-size:15px}
+</style>
+<section class="hero band"><div class="in"><h2>In an interface</h2><div class="ui">
+<div class="pane"><h3>Export Settings</h3>
+<div class="row"><span>File format<small>Used for new exports</small></span><span>PDF</span></div>
+<div class="row"><span><b>Include Drafts</b><small><i>Drafts stay private</i></small></span><span>On</span></div>
+<div class="row"><span>Items selected<small><u>Review the list</u></small></span><span>57 of 75</span></div>
+<div class="row"><span>Storage used<small><s>120.00 GB</s> 200.00 GB plan</small></span><span>111.75 GB</span></div>
+<div class="btns"><span>Save Changes</span><span>Cancel</span></div><small style="display:block;margin-top:14px;font-size:13px">Sample screen, set at 13, 15 and 22 pixels</small></div>
+<div class="caps"><p>Quiet Mode, Bright Nights<small>One capital starts a word, so it gets the Old English form.</small></p>
+<p>PDF, FAQ, NASA, SAVE<small>Two or more together switch to plain capitals by themselves.</small></p>
+<p style="font-feature-settings:'calt' 0">PDF, FAQ, NASA, SAVE<small>The same words with that switch turned off.</small></p></div>
+</div></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),U=@@UNITS@@;
+const F=[["Pisar",'"Pisar"',.54],["Libre Franklin, weight @@LF@@",'"Libre Franklin"',.53,@@LF@@],["Atkinson Hyperlegible Next, weight @@AT@@",'"Atkinson Hyperlegible Next"',.496,@@AT@@]];
+$('rows').innerHTML=F.map(f=>`<div><small>${f[0]}</small><div style='font-family:${f[1]},sans-serif;font-weight:${f[3]||400};font-size:calc(clamp(26px,4.4vw,50px)*${(.54/f[2]).toFixed(3)})'></div></div>`).join('');
+const P=[["Il1","Capital I has bars, l has a tail, 1 has a flag and a base"],["O0","Zero is narrower with a diamond inside"],["bd","b has a flat foot, d has a pen kick"],["pq","q kicks right at the bottom"],["ij","Diamond dots and a flag on the stem"],["rnm","r carries a flag, so it separates from n"],["ag","Two-story forms, unlike o, c or 9"],["B8","B has a thorn and a pen-cut corner"]];
+$('pairs').innerHTML=P.map(p=>`<div><b>${p[0]}</b><span>${p[1]}</span></div>`).join('');
+const text=()=>{$('text').style.fontSize=$('size').value+'px';$('so').value=$('size').value;const t=$('text');t.classList.toggle('g',$('grid').checked);t.style.fontWeight=$('sb').checked?700:400;t.style.fontStyle=$('si').checked?'italic':'';t.style.textDecorationLine=[$('su').checked&&'underline',$('ss').checked&&'line-through'].filter(Boolean).join(' ')||'none';t.style.fontFeatureSettings=$('pl').checked?"'ss01'":'';$('map').style.cssText=`font-weight:${t.style.fontWeight};font-style:${t.style.fontStyle||'normal'};font-feature-settings:${$('pl').checked?"'ss01'":'normal'}`};
+const cmp=()=>{for(const d of $('rows').querySelectorAll(':scope>div>div')){d.textContent=$('cmp').value;d.style.filter=+$('blur').value?`blur(${$('blur').value}px)`:''}$('bo').value=$('blur').value};
+$('size').oninput=text;for(const i of ['grid','sb','si','su','ss','pl'])$(i).onchange=text;$('cmp').oninput=$('blur').oninput=cmp;
+const keys=$('keys');for(const c of Object.keys(U)){if(c===' ')continue;const b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>show(c);keys.append(b)}
+function show(c){$('one').textContent=c;$('info').textContent=`${U[c]} units wide, ${U[c]*150} of 1000 per em`;for(const b of keys.children)b.setAttribute('aria-pressed',b.textContent===c)}
+$('size').value=innerWidth<600?60:innerWidth<1000?92:120;
+text();cmp();show('g');
+}
+</script>
+<!-- Licenses of the embedded fonts
+
+@@LICENSES@@
+-->
+</body></html>

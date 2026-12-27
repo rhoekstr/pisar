@@ -1,0 +1,287 @@
+# Pisar: design PRD
+
+| | |
+|---|---|
+| Owner | Robert Hoekstra, Awry Labs |
+| Status | Draft 0.2: working font in four styles, not ready to release |
+| Date | December 27, 2026 |
+| Next milestone | M1, legibility fixes |
+
+Pisar is a Slavic word for "scribe", pronounced PEE-sar. The working name was "Awry Gothic" (see [D1](#9-open-decisions)).
+
+## 1. Summary
+
+Pisar is an original typeface for app and web interfaces. It has the plain, sturdy build of Franklin Gothic, with Old English capitals and pen-cut details. It is meant to stay readable for people with low vision.
+
+Two ideas set it apart:
+
+- **Widths on a grid.** Every character is a whole number of units wide, so letters realign often. `lll`, `ni` and `ft` each equal one `m`.
+- **One width per character in every style.** Bold and italic take exactly the space of regular, so bolding a selected tab or button never moves the layout.
+
+![Capitals in four styles](images/capitals.png)
+![In an interface](images/interface-sample.png)
+
+## 2. Goals and non-goals
+
+**Goals**
+
+1. Clear interface text from 12 px up, on phones and desktops.
+2. Common lookalikes (`I l 1`, `O 0`, `B 8`, `S 5`, `rn m`) that can be told apart, with character carried mostly in the tops of letters.
+3. A recognizable voice: modern first, Old English second.
+4. Regular, bold, italic and bold italic that work with underline, strikethrough, superscript and subscript.
+5. Crisp at any zoom. Fonts are the shipped product, and an SVG of every character is exported too.
+
+**Non-goals for 1.0**
+
+- Full blackletter, or decoration that costs legibility in lowercase
+- Setting long books or articles
+- Scripts beyond Latin
+- Claims that the font improves reading for people with low vision (see [section 11](#11-evidence-and-its-limits))
+
+## 3. Decisions already made
+
+Robert's decisions are settled. Defaults were chosen during drafting and can change if there's a good reason, after asking Robert.
+
+| Decision | Source |
+|---|---|
+| Draw from scratch, not from an existing font | Robert |
+| Classic feel close to Franklin Gothic, modern with some Old English flair | Robert |
+| Capitals lean further into Old English | Robert |
+| Each character must read as one smooth shape, never as parts stitched together | Robert |
+| Primarily for interfaces | Robert |
+| Proportional, with widths in predictable ratios that realign often | Robert |
+| Bold, italic, underline and similar must all work well | Robert |
+| Fixed-width version is a possible later accessibility option | Robert |
+| 6-unit grid (`m` = 6). Finer 9- and 12-unit grids follow Franklin more closely but align less often | Default |
+| Same widths across all four styles | Default |
+| No kerning, because it would break alignment | Default |
+| Two or more capitals in a row switch to a plain set | Default |
+| Italic is a 10° slant with unchanged letter shapes | Default |
+| Diamond dots, and thorns on main capital stems | Default, thorn is open ([D2](#9-open-decisions)) |
+
+## 4. Design specification
+
+### 4.1 Metrics
+
+All values are font units, 1000 per em. The source of truth is `sources/metrics.py`.
+
+| Metric | Value |
+|---|---|
+| Grid unit | 150 |
+| x-height / cap height / ascender / descender | 540 / 720 / 770 / −215 |
+| Overshoot of round letters | 12 |
+| Line box | 950 / −250 |
+| Lowercase stem, regular / bold | 116 / 150 (21% / 28% of x-height) |
+| Capital stem, regular / bold | 126 / about 161 |
+| Italic angle | 10° |
+| Underline position / thickness | −96 / 66 in every style |
+| Strikethrough position / thickness | 330 / 60 regular, 80 bold |
+
+### 4.2 Width grid
+
+| Units | Characters |
+|---|---|
+| 2 | space `!` `'` `,` `.` `:` `;` `i` `j` `l` `\|` `·` `‘` `’` |
+| 3 | `"` `(` `)` `-` `/` `I` `[` `\` `]` `grave` `f` `r` `t` `{` `}` `“` `”` `•` |
+| 4 | `#` `$` `*` `+` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `<` `=` `>` `?` `E` `F` `J` `L` `P` `S` `T` `Z` `^` `_` `a` `b` `c` `d` `e` `g` `h` `k` `n` `o` `p` `q` `s` `u` `v` `x` `y` `z` `~` `–` |
+| 5 | `&` `A` `B` `C` `D` `G` `H` `K` `N` `O` `Q` `R` `U` `V` `X` `Y` |
+| 6 | `%` `@` `M` `W` `m` `w` `—` |
+
+The plain capitals have the same widths as the Old English ones, so swapping sets never reflows text.
+
+### 4.3 Drawing rules
+
+1. **Pen cuts point one way.** Tops of stems are high on the right and low on the left, as a broad pen leaves them.
+2. **Flags** at the top left mark `b d h i j k l r`. Feet with a kick mark `d` and `q`, which separates `d` from `b` and `q` from `p`.
+3. **Dots are diamonds:** `i`, `j`, period, colon, the inside of `0`.
+4. **Open shapes.** Keep the openings of `a c e s` wide.
+5. **Two-story `a` and `g`.** Keep them in italic too.
+6. **Softened corners.** Every corner is rounded slightly at build time. Inner joints are rounded more than outer corners.
+7. **No visible seams.** If a join shows a step, notch or nub at 400 px, redraw it as one contour with `outline()`.
+
+### 4.4 Capitals
+
+Two sets share the same widths:
+
+- **Old English (default).** Pointed bowls on round letters, slanted pen tops, kicked feet, flat beaks on arms, and a thorn at mid height on `B D E F H I K L M N P R`.
+- **Plain.** A sturdy sans with a small wedge on left stems, for acronyms and all-caps labels.
+
+### 4.5 OpenType features
+
+| Feature | Behavior | Default |
+|---|---|---|
+| `calt` | Two or more capitals in a row use the plain set: "PDF", "SAVE" | On |
+| `ss01` | Plain capitals everywhere | Off |
+
+## 5. Requirements
+
+P0 is needed for 1.0, P1 is wanted, P2 is later.
+
+| ID | Requirement | Priority | Status | Done when |
+|---|---|---|---|---|
+| R1 | Widths are whole grid units and identical across styles | P0 | Done | Tests pass |
+| R2 | Styles link as one family, and bold and italic are never faked | P0 | Tables done, apps untested | Each platform in R9 picks the right file |
+| R3 | Underline and strikethrough are clear in every style | P0 | Checked in Chrome | Checked on each platform in R9 |
+| R4 | Capitals swap correctly in running text | P0 | Done | Tests pass |
+| R5 | Lookalike pairs meet the M1 targets | P0 | Open | See [M1](#8-roadmap) |
+| R6 | No seams, specks or missing parts | P0 | Ongoing | Proof sheets reviewed by eye at 400 px |
+| R7 | Western and Central European accents | P0 | Not started | See [M2](#8-roadmap) |
+| R8 | Common interface symbols | P0 | Not started | See [M2](#8-roadmap) |
+| R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux only | Screenshots at 12, 14, 17 and 22 px approved |
+| R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Not tested | No clipping or collisions |
+| R11 | Builds are reproducible from source | P0 | Done | Tests pass |
+| R12 | Web files stay small | P1 | Done, about 10 KB each | Under 40 KB per style after M2 |
+| R13 | Fixed-width sibling | P2 | Not started | See [M5](#8-roadmap) |
+| R14 | Variable font | P2 | Not started | Outlines don't match point for point today, so it needs a drawing plan first |
+
+## 6. Architecture
+
+```
+sources/
+  metrics.py      name, version and every family-wide number
+  pen.py          drawing toolkit: strokes, polygons, contours, softening
+  glyphs.py       lowercase, figures, punctuation; assembles the full set
+  caps.py         Old English capitals
+  plain_caps.py   plain capitals
+  styles.py       derives bold and italic
+  build.py        writes fonts/ and svg/
+tools/            proof sheets, lookalike screen, tester page
+tests/            automated checks and the glyph snapshot
+reference/        comparison fonts, with their licenses
+```
+
+- **Python is the source of truth.** `fonts/`, `svg/` and `tester/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
+- **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
+- **Styles are derived.** A change to a regular glyph flows into all four styles, so always check bold, where small gaps close up first.
+
+## 7. Known issues
+
+Similarity scores come from `tools/similarity.py`. 100 means identical under blur, and lower is better.
+
+| ID | Issue | Pisar | Franklin | Atkinson |
+|---|---|---|---|---|
+| K1 | `I` and `1` too alike | 98.4 | 96.9 | 95.8 |
+| K2 | `l` and `1` too alike | 97.8 | 96.8 | 96.4 |
+| K3 | `a` and `o` too alike | 98.1 | 96.8 | 96.7 |
+| K4 | `O` and `0`: worse than in draft 0.1 (92.2) | 95.1 | 98.5 | 92.6 |
+| K5 | `B` and `8`: worse than in draft 0.1 (94.7) | 96.4 | 99.2 | 97.5 |
+| K6 | `S` and `5` too alike, as in every font tested | 98.8 | 99.2 | 99.3 |
+| | Average of 21 pairs | 95.2 | 95.5 | 94.8 |
+
+- **K7. Thorns blur below about 14 px** and may read as noise.
+- **K8. Uneven color.** `M`, `N` and `K` look darker than their neighbors, most of all in bold.
+- **K9. Tight marks in bold.** The straight double quote nearly closes up. The curly double quotes, `%`, the diamond in `0` and the dots of `i j ! ?` are tight too.
+- **K10. Loose pairs.** Without kerning, "AV", "To" and "LT" show gaps. Any fix must move in whole units or be opt-in.
+- **K11. No hinting.** The font asks for smooth, unhinted rendering. Systems that auto-hint can round letter widths at small sizes and break the equal-width promise, so check Windows, Linux and Android in M3.
+- **K12. `I` and `l` are the most alike pair,** at 98.9 against 100.0 for Franklin and 98.4 for Atkinson. No M1 target is set yet.
+- **K13. Rough joins.** The plain `Y` has a small spur at its left join, clearest in bold. Smaller steps or kinks show at large sizes in `y`, `@`, `r`, `g`, `V`, `W`, `K` and `m`.
+
+## 8. Roadmap
+
+### M1. Legibility fixes
+
+- Bring `I1`, `l1` and `ao` to Libre Franklin's scores or lower: 96.9, 96.8 and 96.8.
+- Bring `O0` to 93 or lower and `B8` to 95 or lower.
+- No other pair may rise more than 0.3 above the saved baseline.
+- Fix K8, K9 and K13.
+- Show Robert before-and-after proofs before replacing any default shape.
+
+Ideas to try: a stronger flag and narrower base on `1`; a wider tail on `l`; a larger, more open top on `a`; a flatter side or a thorn on `O`; a deeper waist on `B`.
+
+### M2. Character set
+
+- **Symbols first:** `… € £ ¥ ¢ © ® ™ ° × ÷ ± − ≤ ≥ ≠ § ¶ « » ‹ › ¡ ¿`, arrows, check and cross.
+- **Accents:** Latin-1 and Latin Extended-A, built from shared marks so one change updates every letter.
+- Accented capitals need both an Old English and a plain form, and must be added to the `calt` and `ss01` classes. Otherwise "ÉCOLE" will mix the two sets.
+- Raise the line box if stacked accents need it. Settle this before anyone ships the font, because it changes line spacing.
+
+### M3. Platform checks
+
+- iOS and macOS sample screens, plus Safari, Chrome, Firefox, Windows and Android.
+- Dynamic Type, Bold Text, zoom to 200%, dark mode, high contrast.
+- Decide on hinting from the Windows results.
+
+### M4. Testing with low-vision readers
+
+See [section 10](#10-validation-plan). This has to happen before any public claim about accessibility.
+
+### M5. Fixed-width sibling
+
+A separate family, 4 units per character, sharing as many shapes as possible. `m w` need narrowing, and `i l` need slabs.
+
+### M6. Release
+
+Trademark check on the name, downloadable package and an awrylabs.com page.
+
+## 9. Open decisions
+
+These are Robert's. Don't settle them by default. D1 and D3 are decided and kept here for the record.
+
+| ID | Question | Recommendation |
+|---|---|---|
+| D1 | Final name | **Decided 2026-12-27: Pisar**, a Slavic word for "scribe". No existing font of that name was found in a font-name database or a web search; trademarks have not been cleared. |
+| D2 | Keep the thorn on capital stems? | Keep it for headings and drop it for text at small sizes, possibly as a separate optical size |
+| D3 | License | **Decided 2026-12-27: SIL Open Font License 1.1.** Anyone can use, embed and modify the font, but not sell it on its own. The text is in `OFL.txt` |
+| D4 | Will letters be edited in a drawing app? | Stay with Python source for now. If Robert wants to edit by hand, add an SVG import step before M2 |
+| D5 | Is a small-size version worth the extra files? | Decide after M3 screenshots |
+
+## 10. Validation plan
+
+1. **Every change:** automated tests, then proof sheets reviewed by eye.
+2. **Every milestone:** lookalike screen against the two reference fonts.
+3. **M4, with readers:**
+   - Recruit people with varied conditions, including central and side vision loss. Blur imitates neither.
+   - Compare with Atkinson Hyperlegible Next, Libre Franklin and a Courier-style font, matched by x-height and stroke weight.
+   - Measure letter confusions, smallest readable size and reading speed. Record preference separately.
+   - Randomize font order, keep font names hidden, and set the sample size and success criteria in advance.
+
+## 11. Evidence and its limits
+
+- **Purpose-built fonts help modestly.** In 19 readers with macular degeneration, two fonts designed for them allowed smaller print than Helvetica or Times, but neither beat Courier [1].
+- **Letter tops matter in words.** Removing the upper half of words hurts reading more than removing the lower half. Earlier work found no such advantage for isolated letters [2].
+- **Fixed width can help near the limit of vision.** It gave an advantage at small sizes, while proportional text was slightly faster at large sizes [3]. A later review calls font effects small overall [4].
+- **Evidence on weight is mixed.** One thesis links stroke widths of 22–33% of x-height to better legibility in low vision [5]. A study of central vision loss found no gain in reading speed from strokes bolder than standard [6]. Regular sits just under that range at 21%, and bold is inside it.
+- **Alignment is a design choice.** No evidence was found that it improves reading.
+- **The blur screen is not evidence of readability.** It only catches regressions.
+
+## 12. Using the font
+
+**Web**
+
+```css
+@font-face {
+  font-family: "Pisar";
+  src: url("Pisar-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* repeat for Bold (700), Italic (400 italic) and BoldItalic (700 italic) */
+body {
+  font-family: "Pisar", sans-serif;
+  font-synthesis: none; /* never fake a style */
+}
+.plain-caps { font-feature-settings: "ss01"; }
+```
+
+Letter spacing keeps the grid only if it is the same everywhere. Browsers may also turn off `calt` when letter spacing is set, so check acronyms there.
+
+**iOS and macOS (SwiftUI)**
+
+Add the TTF files to the target and list them under `UIAppFonts` on iOS, or `ATSApplicationFontsPath` on macOS.
+
+```swift
+Text("Save Changes")
+    .font(.custom("Pisar-Regular", size: 17, relativeTo: .body)) // scales with Dynamic Type
+```
+
+Custom fonts may not respond to the Bold Text setting by themselves. Read `legibilityWeight` from the environment and switch to `Pisar-Bold`. The matching widths mean nothing will reflow.
+
+## 13. References
+
+1. Xiong, Lorsung, Mansfield, Bigelow and Legge (2018). Fonts Designed for Macular Degeneration: Impact on Reading. *IOVS* 59(10). <https://pmc.ncbi.nlm.nih.gov/articles/PMC6100668>
+2. Study of upper and lower word halves in reading, *Psychonomic Bulletin & Review*. <https://doi.org/10.3758/s13423-012-0304-0>
+3. Mansfield, Legge and Bane (1996). Psychophysics of Reading XV: Font Effects in Normal and Low Vision. *IOVS* 37(8). [PDF](https://legge.dl8.umn.edu/sites/legge.psych.umn.edu/files/files/media/mansfield96_psychophysics_of_reading_xv-_font_effects_in_normal_and_low_vision.pdf)
+4. Legge (2016). Reading Digital with Low Vision. *Visible Language* 50.2. [PDF](https://legge.dl8.umn.edu/sites/legge.psych.umn.edu/files/2020-08/Legge%202016%20Reading%20with%20Digital%20Low%20Vision.pdf)
+5. von Ompteda. The Influence of Stroke Width on Legibility for Low Vision Adults. PhD thesis, Royal College of Art. [PDF](https://researchonline.rca.ac.uk/5084/1/PhD%20von%20Ompteda%20-%20RCA%20Repository.pdf)
+6. Study of stroke-width boldness and reading speed in central vision loss. <https://pmc.ncbi.nlm.nih.gov/articles/PMC6287928>
