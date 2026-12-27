@@ -168,7 +168,7 @@ Similarity scores come from `tools/similarity.py`. 100 means identical under blu
 - **K10. Loose pairs.** Without kerning, "AV", "To" and "LT" show gaps. Any fix must move in whole units or be opt-in.
 - **K11. No hinting.** The font asks for smooth, unhinted rendering. Systems that auto-hint can round letter widths at small sizes and break the equal-width promise, so check Windows, Linux and Android in M3.
 - **K12. `I` and `l` are the most alike pair,** at 98.9 against 100.0 for Franklin and 98.4 for Atkinson. No target is set yet.
-- **K14. `t` and `1` became more alike in M1,** from 96.8 to 98.0, because of the larger flag on `1`. Franklin scores 95.9 and Atkinson 96.7. The lookalike tool doesn't track this pair yet.
+- **K14. `t` and `1` became more alike in M1,** from 96.8 to 98.0, because of the larger flag on `1`. Franklin scores 95.9 and Atkinson 96.7. The lookalike tool doesn't track this pair yet. **Accepted by Robert on 2026-12-27:** he compared three higher flags and prefers the current `1`, so don't redraw it for this.
 - **K15. Bold double quotes are slightly smaller than bold single quotes,** and bold `g` has a small flat corner inside its lower bowl. Both show only at large sizes.
 
 ## 8. Roadmap
