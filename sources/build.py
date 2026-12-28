@@ -24,13 +24,15 @@ from fontTools.ttLib.tables import ttProgram
 
 import metrics as M
 from glyphs import BOLD, G
-from pen import soften
-from styles import embolden, slant
+from pen import join, soften
+from styles import embolden, remap, slant
+from symbols import ARROWS
 
 ROOT = Path(__file__).resolve().parent.parent
 STYLES = {"Regular": (False, False), "Bold": (True, False), "Italic": (False, True), "Bold Italic": (True, True)}
 UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 SMALL_MARKS = ".,:;\u00b7\u2022"  # softened less, or their points disappear
+ELLIPSIS = "\u2026"  # set as three periods, so it matches "..." exactly
 
 # calt: two or more capitals in a row become plain. ss01: plain capitals everywhere.
 FEATURES = f"""
@@ -60,10 +62,13 @@ def draw(key, bold, italic):
     width, path = G[key]
     if path is None:
         return width, None
+    if key == ELLIPSIS:
+        step, period = draw(".", bold, italic)
+        return width, join(*(remap(period, lambda x, y, dx=i * step: (x + dx, y)) for i in range(3)))
     if bold:
         path = embolden(BOLD.get(key, path), key)
     path = soften(path, 5, 8) if key in SMALL_MARKS else soften(path)
-    if italic:
+    if italic and key not in ARROWS:  # a slanted arrow would point somewhere else
         path = slant(path)
     path.simplify(fix_winding=True, clockwise=True)
     return width, path

@@ -40,6 +40,10 @@ def sheet(name, rows, width=1700, pad=30, calt=True):
 CAPS = ("ABCDEFGHIJKLM", "NOPQRSTUVWXYZ")
 LOWER = ("abcdefghijklmnopq", "rstuvwxyz0123456789")
 MARKS = (".,:;!?'\"()[]{}/\\|-_", "+=<>*#$%&@^~`\u2013\u2014\u2018\u2019\u201c\u201d\u00b7\u2022")
+SYMBOLS = (
+    "\u20ac\u00a3\u00a5\u00a2\u00a9\u00ae\u2122\u00a7\u00b6\u00b0\u00d7\u00f7\u00b1\u2212\u2264\u2265\u2260\u2026",
+    "\u2039\u203a\u00ab\u00bb\u00a1\u00bf\u2190\u2192\u2191\u2193\u2194\u2195\u2196\u2197\u2198\u2199\u2713\u2715",
+)
 
 if __name__ == "__main__":
     if not features.check("raqm"):
@@ -51,5 +55,6 @@ if __name__ == "__main__":
         sheet("plain-capitals", [(s, 130, t) for s in STYLES for t in CAPS])
         sheet("lowercase-figures", [(s, 130, t) for s in STYLES for t in LOWER])
         sheet("punctuation", [(s, 110, t) for s in STYLES for t in MARKS])
+        sheet("symbols", [(s, 110, t) for s in STYLES for t in SYMBOLS])
         text = "Save Changes  Quick Export  Il1 O0 B8 S5 rn m  57 of 75"
         sheet("text-sizes", [(s, size, text) for size in (44, 28, 18, 14) for s in STYLES], width=1500)

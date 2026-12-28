@@ -12,6 +12,7 @@ from metrics import ASC, CAP, DESC, OV, U, XH
 from pen import H, NIB, bar, cut, diag, diamond, flip, foot, half, join, outline, oval, poly, rect, ring, stem, stroke
 from plain_caps import PLAIN
 from styles import remap
+from symbols import SYMBOLS, SYMBOLS_BOLD, marks
 
 T, B = XH + OV - H / 2, H / 2 - OV  # centre-lines of round tops and bottoms at x-height
 CT, CB = CAP + OV - 50, 50 - OV  # the same for capitals (100-thick horizontals)
@@ -433,3 +434,10 @@ BOLD = {
     "%": join(oval(210, 540, 168, 180, v=88, h=74), oval(690, 180, 168, 180, v=88, h=74), diag(268, 0, 632, CAP, 84)),
 }
 BOLD["\u201c"] = flip(BOLD["\u201d"], 225, 600)
+
+# --- interface symbols
+g("\u2026", 6, dot(150), dot(450), dot(750))
+_built, _built_bold = marks(G, BOLD)
+for _c, (_units, _path) in {**SYMBOLS, **_built}.items():
+    G[_c] = (_units * U, _path)
+BOLD.update({**SYMBOLS_BOLD, **_built_bold})

@@ -30,8 +30,9 @@ def embolden(p, ch):
     ext = x1 - x0
     s = 1 - (2 * DX - 14) / ext if ext > 300 else 1 - (2 * DX - 30) / ext
     c = (x0 + x1) / 2
-    is_letter = ch[0].isalnum() or ch[0] in "&?!$%#@"
-    tall = CAP if (ch[0].isupper() or ch[0].isdigit() or ch[0] in "&?!$%#") else XH
+    capital = ch[0].isupper() or ch[0].isdigit() or ch[0] in "&?!$%#\u20ac\u00a3\u00a5"
+    is_letter = capital or ch[0].isalnum() or ch[0] in "@\u00a2\u00a1\u00bf"
+    tall = CAP if capital else XH
     knots = [(-DY, 0), (tall + DY, tall)]
     if ch[0] in "bdfhklijt":
         knots.append((y1, y1 - DY))

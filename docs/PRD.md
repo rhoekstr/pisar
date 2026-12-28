@@ -81,11 +81,11 @@ All values are font units, 1000 per em. The source of truth is `sources/metrics.
 
 | Units | Characters |
 |---|---|
-| 2 | space `!` `'` `,` `.` `:` `;` `i` `j` `l` `\|` `·` `‘` `’` |
-| 3 | `"` `(` `)` `-` `/` `I` `[` `\` `]` `grave` `f` `r` `t` `{` `}` `“` `”` `•` |
-| 4 | `#` `$` `*` `+` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `<` `=` `>` `?` `E` `F` `J` `L` `P` `S` `T` `Z` `^` `_` `a` `b` `c` `d` `e` `g` `h` `k` `n` `o` `p` `q` `s` `u` `v` `x` `y` `z` `~` `–` |
-| 5 | `&` `A` `B` `C` `D` `G` `H` `K` `N` `O` `Q` `R` `U` `V` `X` `Y` |
-| 6 | `%` `@` `M` `W` `m` `w` `—` |
+| 2 | space `!` `'` `,` `.` `:` `;` `i` `j` `l` `\|` `·` `‘` `’` `‹` `›` `¡` |
+| 3 | `"` `(` `)` `-` `/` `I` `[` `\` `]` `grave` `f` `r` `t` `{` `}` `“` `”` `•` `°` |
+| 4 | `#` `$` `*` `+` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `<` `=` `>` `?` `E` `F` `J` `L` `P` `S` `T` `Z` `^` `_` `a` `b` `c` `d` `e` `g` `h` `k` `n` `o` `p` `q` `s` `u` `v` `x` `y` `z` `~` `–` `€` `£` `¥` `¢` `×` `÷` `±` `−` `≤` `≥` `≠` `§` `«` `»` `¿` `↑` `↓` `↕` `↖` `↗` `↘` `↙` |
+| 5 | `&` `A` `B` `C` `D` `G` `H` `K` `N` `O` `Q` `R` `U` `V` `X` `Y` `¶` `✓` `✕` `✗` |
+| 6 | `%` `@` `M` `W` `m` `w` `—` `…` `©` `®` `™` `←` `→` `↔` |
 
 The plain capitals have the same widths as the Old English ones, so swapping sets never reflows text.
 
@@ -126,7 +126,7 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R5 | Lookalike pairs meet the M1 targets | P0 | Done | See [M1](#8-roadmap) |
 | R6 | No seams, specks or missing parts | P0 | Ongoing | Proof sheets reviewed by eye at 400 px |
 | R7 | Western and Central European accents | P0 | Not started | See [M2](#8-roadmap) |
-| R8 | Common interface symbols | P0 | Not started | See [M2](#8-roadmap) |
+| R8 | Common interface symbols | P0 | Drawn, waiting for Robert's review | See [M2](#8-roadmap) |
 | R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux only | Screenshots at 12, 14, 17 and 22 px approved |
 | R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Not tested | No clipping or collisions |
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
@@ -141,6 +141,7 @@ sources/
   metrics.py      name, version and every family-wide number
   pen.py          drawing toolkit: strokes, polygons, contours, softening
   glyphs.py       lowercase, figures, punctuation; assembles the full set
+  symbols.py      money, legal marks, math, arrows, check and cross
   caps.py         Old English capitals
   plain_caps.py   plain capitals
   styles.py       derives bold and italic
@@ -152,7 +153,7 @@ reference/        comparison fonts, with their licenses
 
 - **Python is the source of truth.** `fonts/`, `svg/` and `tester/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
 - **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
-- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 i j ! ? " “ ” %`. Those have their own bold drawings in `BOLD` in `glyphs.py`, so change both. Always check bold, where small gaps close up first.
+- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 i j ! ? " “ ” %` (`BOLD` in `glyphs.py`) and `© ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`). Those have their own bold drawings, so change both. Always check bold, where small gaps close up first.
 
 ## 7. Known issues
 
@@ -170,6 +171,7 @@ Similarity scores come from `tools/similarity.py`. 100 means identical under blu
 - **K12. `I` and `l` are the most alike pair,** at 98.9 against 100.0 for Franklin and 98.4 for Atkinson. No target is set yet.
 - **K14. `t` and `1` became more alike in M1,** from 96.8 to 98.0, because of the larger flag on `1`. Franklin scores 95.9 and Atkinson 96.7. The lookalike tool doesn't track this pair yet. **Accepted by Robert on 2026-12-27:** he compared three higher flags and prefers the current `1`, so don't redraw it for this.
 - **K15. Bold double quotes are slightly smaller than bold single quotes,** and bold `g` has a small flat corner inside its lower bowl. Both show only at large sizes.
+- **K16. `+` and `×` are nearly identical under blur,** at 99.3 against 98.5 for Franklin and 98.2 for Atkinson. Shrinking `×` barely helps, because both are crosses of the same weight. `÷` scores 97.6 against `+`, below both reference fonts.
 
 ## 8. Roadmap
 
@@ -191,7 +193,7 @@ None of the other 16 tracked pairs rose more than 0.3. Across all letters and fi
 
 ### M2. Character set
 
-- **Symbols first:** `… € £ ¥ ¢ © ® ™ ° × ÷ ± − ≤ ≥ ≠ § ¶ « » ‹ › ¡ ¿`, arrows, check and cross.
+- **Symbols first:** `… € £ ¥ ¢ © ® ™ ° × ÷ ± − ≤ ≥ ≠ § ¶ « » ‹ › ¡ ¿`, arrows, check and cross. Drawn on 2026-12-27 and waiting for Robert's review. Money is as wide as a figure, `…` is exactly three periods, and arrows stay upright in italic so they still point the right way. `✕` and `✗` share one drawing.
 - **Accents:** Latin-1 and Latin Extended-A, built from shared marks so one change updates every letter.
 - Accented capitals need both an Old English and a plain form, and must be added to the `calt` and `ss01` classes. Otherwise "ÉCOLE" will mix the two sets.
 - Raise the line box if stacked accents need it. Settle this before anyone ships the font, because it changes line spacing.
