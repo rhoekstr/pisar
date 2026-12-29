@@ -132,6 +132,7 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
 | R12 | Web files stay small | P1 | Done, about 10 KB each | Under 40 KB per style after M2 |
 | R13 | Fixed-width sibling | P2 | Not started | See [M5](#8-roadmap) |
+| R15 | Font playground | P1 | Built, waiting for Robert's review | See [Playground](#playground) |
 | R14 | Variable font | P2 | Not started | Outlines don't match point for point today, so it needs a drawing plan first |
 
 ## 6. Architecture
@@ -145,12 +146,14 @@ sources/
   plain_caps.py   plain capitals
   styles.py       derives bold and italic
   build.py        writes fonts/ and svg/
-tools/            proof sheets, lookalike screen, tester page
+tester/           Pisar specimen page
+playground/       page for comparing any fonts
+tools/            proof sheets, lookalike screen, page builder
 tests/            automated checks and the glyph snapshot
 reference/        comparison fonts, with their licenses
 ```
 
-- **Python is the source of truth.** `fonts/`, `svg/` and `tester/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
+- **Python is the source of truth.** `fonts/`, `svg/`, `tester/index.html` and `playground/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
 - **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
 - **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 i j ! ? " “ ” %`. Those have their own bold drawings in `BOLD` in `glyphs.py`, so change both. Always check bold, where small gaps close up first.
 
@@ -213,6 +216,17 @@ A separate family, 4 units per character, sharing as many shapes as possible. `m
 ### M6. Release
 
 Trademark check on the name, downloadable package and an awrylabs.com page.
+
+### Playground
+
+Robert asked on 2026-12-29 for an interactive page for testing, comparing and learning about fonts, themed around old typewriters. It is `playground/index.html`, built from `template.html` by `tools/build_tester.py`.
+
+- **Compare:** up to four sheets, each with its own font and spacing. Pisar, Libre Franklin and Atkinson Hyperlegible Next are included. Other fonts come from the visitor's computer, or from a file they open, which never leaves it.
+- **Lookalikes:** the method of `tools/similarity.py` in the browser. Scores differ by up to about half a point because it works at a lower resolution.
+- **What a computer sees:** Tesseract.js 7.0.0, loaded from jsDelivr only when someone presses a button, about 5 MB. It is framed as a test of computers, never of people, and says which fonts Tesseract was trained on.
+- **Lessons:** every research claim links to its source. Check the paper before changing one.
+- **Theme:** the typewriter stays around the samples. The worn ribbon is an effect that starts off.
+- Add Pisar Fixed when its shapes are approved.
 
 ## 9. Open decisions
 

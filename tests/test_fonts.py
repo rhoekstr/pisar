@@ -4,6 +4,7 @@ Glyph shapes are pinned in tests/glyph_snapshot.json. When you change a glyph on
 the proof sheets, then run: UPDATE_SNAPSHOT=1 python -m pytest
 """
 
+import base64
 import json
 import os
 import sys
@@ -100,6 +101,13 @@ def test_license_allows_embedding(style):
 
 def test_build_is_reproducible(tmp_path):
     assert build.build("Regular", tmp_path).read_bytes() == PATHS["Regular"].read_bytes()
+
+
+@pytest.mark.parametrize("page", ["tester", "playground"])
+def test_pages_hold_the_current_fonts(page):
+    html = (ROOT / page / "index.html").read_text(encoding="utf-8")
+    for font in (ROOT / "fonts/webfonts").glob("*.woff2"):
+        assert base64.b64encode(font.read_bytes()).decode() in html, f"{font.name}: run tools/build_tester.py"
 
 
 def test_glyph_shapes_match_snapshot():
