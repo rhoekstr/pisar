@@ -4,7 +4,6 @@ Glyph shapes are pinned in tests/glyph_snapshot.json. When you change a glyph on
 the proof sheets, then run: UPDATE_SNAPSHOT=1 python -m pytest
 """
 
-import base64
 import json
 import os
 import sys
@@ -17,6 +16,7 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "sources"), str(ROOT / "tools")]
 import build  # noqa: E402
+import build_tester  # noqa: E402
 import metrics as M  # noqa: E402
 import similarity  # noqa: E402
 
@@ -99,15 +99,15 @@ def test_license_allows_embedding(style):
     assert font["name"].getDebugName(13) == M.LICENSE and font["name"].getDebugName(14) == M.LICENSE_URL
 
 
-def test_build_is_reproducible(tmp_path):
-    assert build.build("Regular", tmp_path).read_bytes() == PATHS["Regular"].read_bytes()
+@each_style
+def test_fonts_match_the_sources(style, tmp_path):
+    assert build.build(style, tmp_path).read_bytes() == PATHS[style].read_bytes(), "run sources/build.py"
 
 
-@pytest.mark.parametrize("page", ["tester", "playground"])
-def test_pages_hold_the_current_fonts(page):
+@pytest.mark.parametrize("page", build_tester.PAGES)
+def test_pages_match_the_templates_and_fonts(page):
     html = (ROOT / page / "index.html").read_text(encoding="utf-8")
-    for font in (ROOT / "fonts/webfonts").glob("*.woff2"):
-        assert base64.b64encode(font.read_bytes()).decode() in html, f"{font.name}: run tools/build_tester.py"
+    assert html == build_tester.render(page), "run tools/build_tester.py"
 
 
 def test_glyph_shapes_match_snapshot():

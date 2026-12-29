@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STYLES = {"Regular": (False, False), "Bold": (True, False), "Italic": (False, True), "Bold Italic": (True, True)}
 UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 SMALL_MARKS = ".,:;\u00b7\u2022"  # softened less, or their points disappear
-ELLIPSIS = "\u2026"  # set as three periods, so it matches "..." exactly
+ELLIPSIS = "…"  # set as three periods, so it matches "..." exactly
 
 # calt: two or more capitals in a row become plain. ss01: plain capitals everywhere.
 FEATURES = f"""
@@ -60,11 +60,11 @@ def svg_name(key):
 
 def draw(key, bold, italic):
     width, path = G[key]
-    if path is None:
-        return width, None
     if key == ELLIPSIS:
         step, period = draw(".", bold, italic)
         return width, join(*(remap(period, lambda x, y, dx=i * step: (x + dx, y)) for i in range(3)))
+    if path is None:
+        return width, None
     if bold:
         path = embolden(BOLD.get(key, path), key)
     path = soften(path, 5, 8) if key in SMALL_MARKS else soften(path)

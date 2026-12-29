@@ -10,8 +10,7 @@
 @font-face{font-family:"Libre Franklin";font-weight:500;src:url(data:font/woff2;base64,@@LFF@@) format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible Next";font-weight:500;src:url(data:font/woff2;base64,@@ATF@@) format("woff2")}
 
-:root{color-scheme:light dark;--bg:light-dark(#fff,#151110);--ink:light-dark(#17120f,#f7f1ee);--quiet:light-dark(#5b4f4a,#c4b7b1);--line:light-dark(#17120f33,#f7f1ee33);--accent:light-dark(#b5122a,#ff97a3);--soft:light-dark(#fbe9e8,#2a1b1a);--enamel:light-dark(#b5122a,#8a0d1f);--deep:light-dark(#7d0a1b,#560611);--typed:"American Typewriter","Courier Prime","Courier New",Courier,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151110);--ink:light-dark(#17120f,#f7f1ee);--quiet:light-dark(#5b4f4a,#c4b7b1);--line:light-dark(#17120f33,#f7f1ee33);--accent:light-dark(#b5122a,#ff97a3);--enamel:light-dark(#b5122a,#8a0d1f);--deep:light-dark(#7d0a1b,#560611);--typed:"American Typewriter","Courier Prime","Courier New",Courier,monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pisar","Libre Franklin",sans-serif;font-synthesis:none;overflow-x:clip}
 .in{max-width:1240px;margin:auto}
@@ -21,7 +20,7 @@ h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(27px,3.6vw,38px)}h3{font-si
 p{max-width:66ch;margin:0 0 1em}a{color:var(--accent)}
 label{display:block}
 select,textarea,input[type=range]{width:100%;font-family:inherit;font-size:17px}
-select,textarea{padding:10px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+select,textarea{padding:10px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);height:44px;text-overflow:ellipsis}
 input[type=range]{height:44px;accent-color:currentColor}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 button{font:inherit;cursor:pointer}
@@ -37,12 +36,15 @@ button{font:inherit;cursor:pointer}
 .machine h1{margin-bottom:.2em}
 .paper{--page:#fff;--mark:#17120f;background:var(--page);color:var(--mark);margin:18px clamp(12px,4vw,56px) 0;padding:22px 24px 34px;border-radius:3px 3px 0 0;min-height:230px}
 .paper[data-ink=red]{--mark:#b5122a}.paper[data-ink=reversed]{--page:#17120f;--mark:#fff}
-.paper .cols>div+div{border-left:1px solid color-mix(in srgb,var(--mark) 25%,transparent);padding-left:24px}
+/* every sheet is equally wide, and its three rows (controls, note, sample) line up with its neighbours */
+.paper .cols{--rule:1px solid color-mix(in srgb,var(--mark) 25%,transparent);gap:0 48px}
+.paper .cols>div{position:relative;display:grid;grid-template:subgrid/minmax(0,1fr);grid-row:span 3;align-content:start}
+.paper .cols>div+div::before{content:"";position:absolute;inset:0 auto 0 -24px;border-left:var(--rule)}
 .paper select{font-size:15px;padding:6px 8px;background:var(--page);color:var(--mark);border:1px solid var(--mark)}
-.paper .pick{display:flex;flex-wrap:wrap;gap:8px}.paper .pick select{flex:1 1 130px;width:auto}
-.paper .pick button{width:44px;border:1px solid var(--mark);border-radius:6px;background:none;color:inherit}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick select{flex:1 1 0}.pick select:last-child{flex-basis:100%}
+.pick button{width:44px;height:44px;border:1px solid var(--mark);border-radius:6px;background:none;color:inherit}
 .paper small{display:block;font-size:14px;line-height:1.4;min-height:1.4em;margin:8px 0;opacity:.85}
-.sample{white-space:pre-wrap;overflow-wrap:anywhere;font-synthesis:none;padding:.1em 0;overflow:hidden}
+.sample{white-space:pre-wrap;overflow-wrap:anywhere;padding:.1em .15em;margin-inline:-.15em;overflow:hidden}
 .paper :focus-visible{outline-color:var(--mark)}
 .roller{position:relative;height:46px;background:linear-gradient(#4a4340,#17120f 45%,#0b0908);border-radius:8px}
 .roller::before,.roller::after{content:"";position:absolute;top:-7px;bottom:-7px;width:22px;border-radius:6px;background:repeating-linear-gradient(#2c2624 0 4px,#0b0908 4px 7px)}
@@ -51,7 +53,7 @@ button{font:inherit;cursor:pointer}
 #struck{visibility:hidden}#struck.hit{visibility:visible}
 .typing{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 32px;align-items:end}
 .typing textarea{display:block;font-size:20px;line-height:1.4;height:126px;border-color:#fff;background:#fff;color:#17120f;resize:vertical}
-.typing select{border-color:#fff;background:#fff;color:#17120f}
+.typing select,#ink{border-color:#fff;background:#fff;color:#17120f}
 .keys{display:flex;flex-wrap:wrap;gap:16px 18px;margin:26px 0 14px}
 .key{align-self:flex-start;position:relative;width:74px;text-align:center;font-size:14px;line-height:1.25;border:0;padding:0;background:none;color:inherit}
 .key input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -70,10 +72,10 @@ button{font:inherit;cursor:pointer}
 .bar{display:block;height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 
 .computer{background:#17120f;color:#f7f1ee;--accent:#ff97a3;--quiet:#c4b7b1;--line:#f7f1ee33;--ink:#f7f1ee;--bg:#17120f}
-.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px 32px;align-items:end;margin:20px 0}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px 32px;margin:20px 0}
 .go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 progress{width:100%;height:12px;accent-color:#ff97a3;margin-top:14px}
-.saw{display:block;max-width:100%;image-rendering:pixelated;background:#fff;border-radius:4px;margin:8px 0}
+.saw{overflow-x:auto;margin:8px 0}.saw canvas{display:block;image-rendering:pixelated}
 .read{white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.6 "Courier New",Courier,monospace;margin:0 0 .6em}
 mark{background:#ff97a3;color:#17120f;border-radius:2px;padding:0 1px}
 #computerOut{margin-top:24px}
@@ -83,15 +85,14 @@ mark{background:#ff97a3;color:#17120f;border-radius:2px;padding:0 1px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 30px}
 .lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px 44px}
 .lessons article{display:flex;flex-direction:column;align-items:flex-start;border-top:4px double var(--ink);padding-top:16px}
-.lessons .note{margin-top:auto}.lessons .push{margin-bottom:14px}
+.lessons .push{margin:auto 0 14px}
 footer{border-top:4px double var(--ink)}
 @media(max-width:700px){
 .paper{margin-inline:6px;padding-inline:16px}.cols,.typing{grid-template-columns:minmax(0,1fr)}
-.paper .cols>div+div{border-left:0;padding-left:0;border-top:1px solid color-mix(in srgb,var(--mark) 25%,transparent);padding-top:18px}
-.pick button{order:1}.pick select+select{order:2;flex-basis:100%!important}.pick select:first-child{flex-basis:180px!important}
-.sizes>div{gap:10px;grid-template-columns:3em repeat(var(--n,2),minmax(0,1fr))}.cell{grid-template-columns:minmax(0,1fr);gap:2px}.key{width:66px}
+.paper .cols>div+div{margin-top:22px;border-top:var(--rule);padding-top:18px}.paper .cols>div+div::before{content:none}
+.sizes>div{gap:10px;grid-template-columns:3em repeat(var(--n,2),minmax(0,1fr))}.sizes .name{font-size:14px;hyphens:auto;overflow-wrap:break-word}.cell{grid-template-columns:minmax(0,1fr);gap:2px}.key{width:66px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}#struck{display:none}}
+@media (prefers-reduced-motion:reduce){#struck{display:none}}
 </style></head><body>
 
 <main>
@@ -114,7 +115,7 @@ footer{border-top:4px double var(--ink)}
 <label for="size">Size <output id="sizeOut"></output><input type="range" id="size" min="10" max="120"></label>
 <label for="lead">Line height <output id="leadOut"></output><input type="range" id="lead" min="1" max="2.2" step="0.05"></label>
 <label for="blur">Blur <output id="blurOut"></output><input type="range" id="blur" min="0" max="12" step="0.5"></label>
-<label for="ink">Ribbon<select id="ink" style="border-color:#fff;background:#fff;color:#17120f"><option value="black">Black on white</option><option value="red">Red on white</option><option value="reversed">White on black</option></select></label>
+<label for="ink">Ribbon<select id="ink"><option value="black">Black on white</option><option value="red">Red on white</option><option value="reversed">White on black</option></select></label>
 </div>
 <p class="status" id="status" role="status"></p>
 <p>Blur stands in for seeing less sharply. It doesn't imitate central or side vision loss, and it can't tell you whether a person will read a font well.</p>
@@ -131,7 +132,7 @@ footer{border-top:4px double var(--ink)}
 <section class="band computer"><div class="in">
 <h2>What a computer sees</h2>
 <p>This test says nothing about human readers. It draws your fonts very small, hands the picture to a text recognition program called Tesseract, and shows what the program thinks it read. That matters for scanned forms, receipts and search.</p>
-<p>It isn't a fair race. The list of training fonts for Tesseract's English model includes Arial, Times New Roman and Courier New, so they start ahead. Pisar, Libre Franklin and Atkinson Hyperlegible aren't on it. The program also guesses from common words, so random letters are the harder test.</p>
+<p>It isn't a fair race. The list of training fonts for Tesseract's English model includes Arial, Times New Roman and Courier New, so they start ahead. Pisar, Libre Franklin and Atkinson Hyperlegible Next aren't on it. The program also guesses from common words, so random letters are the harder test.</p>
 <div class="setup">
 <label for="ocrText">Text to read<select id="ocrText"><option value="random">Random lookalikes</option><option value="words">Everyday sentences</option><option value="own">Your text, first 200 letters</option></select></label>
 <label for="ocrSize">Height of a small x: <output id="ocrSizeOut"></output> pixels<input type="range" id="ocrSize" min="4" max="24" value="8"></label>
@@ -174,6 +175,12 @@ const font=id=>FONTS.find(f=>f.id===id)||FONTS[0];
 const ctx=el('canvas').getContext('2d',{willReadFrequently:true});
 const cssFont=(f,px,s=state)=>`${s.italic&&!f.single?'italic ':''}${f.single||(s.bold?700:400)} ${px}px "${f.css}", sans-serif`;
 const xHeight=f=>{if(!f.x){ctx.font=`${f.single||400} 1000px "${f.css}", sans-serif`;f.x=ctx.measureText('x').actualBoundingBoxAscent/1000||.5}return f.x};
+// A letter the font lacks comes from the fallback, so it changes size when the fallback does
+const lacks=(f,ch)=>{
+ if(f.id==='pisar')return!PISAR.has(ch);
+ const size=other=>{ctx.font=`${f.single||400} 100px "${f.css}", ${other}`;const m=ctx.measureText(ch);return`${m.width} ${m.actualBoundingBoxAscent}`};
+ return size('serif')!==size('monospace');
+};
 const findLocal=f=>Promise.any(f.local.map(n=>new FontFace('probe',`local("${n}")`).load())).then(()=>{f.missing=false},()=>{});
 
 const SPACING={normal:['Normal spacing',0,0],letters:['Wide letters',.06,0],both:['Wide letters, words',.06,.2],wcag:['WCAG spacing',.12,.16]};
@@ -185,10 +192,15 @@ const PRESETS=[
  ['Interface','Save Changes\nExport as PDF\n57 of 75 files selected'],
  ['Pairs','bd pq ij rn ag 69 38 vy nu']];
 const FIRST={text:PRESETS[0][1],size:40,lead:1.3,blur:0,match:true,bold:false,italic:false,under:false,strike:false,worn:false,sound:false,ink:'black',slots:[{f:'pisar',sp:'normal'},{f:'courier',sp:'normal'}],pair:'Il',topic:'History'};
-const KEYS=[['bold','B','Bold'],['italic','I','Italic'],['under','U','Under-line'],['strike','S','Strike'],['match','x','Match x-height'],['worn','%','Worn ribbon'],['sound','*','Key sound']];
+const KEYS=[['bold','B','Bold'],['italic','I','Italic'],['under','U','Under\u00adline'],['strike','S','Strike'],['match','x','Match x-height'],['worn','%','Worn ribbon'],['sound','*','Key sound']];
 
 let state=structuredClone(FIRST);
-try{const old=JSON.parse(localStorage.getItem('pisar-playground'));if(old&&Array.isArray(old.slots)&&old.slots.length)state={...state,...old}}catch{}
+try{
+ const old=JSON.parse(localStorage.getItem('pisar-playground'));
+ for(const k in FIRST)if(typeof old[k]===typeof FIRST[k])state[k]=old[k];
+ state.slots=state.slots.filter(s=>typeof s?.f==='string').slice(0,4);
+}catch{}
+if(!state.slots.length)state=structuredClone(FIRST);
 const save=()=>{try{localStorage.setItem('pisar-playground',JSON.stringify({...state,slots:state.slots.map(s=>s.f.startsWith('own')?{...s,f:'pisar'}:s)}))}catch{}};
 const say=t=>{$('status').textContent=t};
 
@@ -210,7 +222,7 @@ function strike(ch){
  const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start();
 }
 
-for(const [id,cap,label] of KEYS){const box=el('input',{type:'checkbox',id:'k-'+id});box.onchange=()=>{state[id]=box.checked;render()};$('keys').append(el('label',{className:'key'},box,el('b',{textContent:cap,ariaHidden:'true'}),label.replace('-','\u00ad')))}
+for(const [id,cap,label] of KEYS){const box=el('input',{type:'checkbox',id:'k-'+id});box.onchange=()=>{state[id]=box.checked;render()};$('keys').append(el('label',{className:'key'},box,el('b',{textContent:cap,ariaHidden:'true'}),label))}
 const press=(cap,label,run)=>{const b=el('button',{type:'button',className:'key'},el('b',{textContent:cap,ariaHidden:'true'}),label);b.onclick=run;$('keys').append(b)};
 press('+','Add a sheet',()=>{if(state.slots.length>3)return say('Four sheets is the most that fit.');const used=state.slots.map(s=>s.f);state.slots.push({f:(FONTS.find(f=>!f.missing&&!used.includes(f.id))||FONTS[0]).id,sp:'normal'});render()});
 press('^','Open a font file',()=>$('file').click());
@@ -227,15 +239,19 @@ $('file').onchange=async e=>{
 
 function options(chosen){
  const pick=el('select');
- for(const group of ['Included','On this computer','Your files']){const list=FONTS.filter(f=>f.group===group);if(!list.length)continue;
-  const g=el('optgroup',{label:group});for(const f of list)g.append(el('option',{value:f.id,textContent:f.name+(f.missing?' (not on this computer)':''),disabled:!!f.missing,selected:f.id===chosen}));pick.append(g)}
+ for(const group of ['Included','On this computer','Your files']){
+  const list=FONTS.filter(f=>f.group===group);
+  if(!list.length)continue;
+  pick.append(el('optgroup',{label:group},...list.map(f=>
+   el('option',{value:f.id,textContent:f.name+(f.missing?' (not on this computer)':''),disabled:!!f.missing,selected:f.id===chosen}))));
+ }
  return pick;
 }
 function about(f){
  const notes=[];
  if(f.single&&(state.bold||state.italic))notes.push('Only one style is available here, so Bold and Italic do nothing.');
- const lost=f.id==='pisar'?[...new Set(state.text)].filter(c=>c.trim()&&!PISAR.has(c)):[];
- if(lost.length)notes.push(`Pisar can't draw ${lost.slice(0,6).join(' ')} yet, so another font fills in.`);
+ const lost=[...new Set(state.text)].filter(c=>c.trim()&&lacks(f,c));
+ if(lost.length)notes.push(`${f.name} can't draw ${lost.slice(0,6).join(' ')}, so another font fills in.`);
  return notes.join(' ')||`x-height ${Math.round(xHeight(f)*100)}% of the font size`;
 }
 const pixels=f=>state.match?state.size*xHeight(FONTS[0])/xHeight(f):state.size;
@@ -245,8 +261,9 @@ function sheets(){
   pick.id='font'+i;pick.ariaLabel=`Font on sheet ${i+1}`;pick.onchange=()=>{slot.f=pick.value;render()};
   space.id='space'+i;space.ariaLabel=`Spacing on sheet ${i+1}`;for(const k in SPACING)space.append(el('option',{value:k,textContent:SPACING[k][0],selected:k===slot.sp}));
   space.onchange=()=>{slot.sp=space.value;render()};
-  const row=el('div',{className:'pick'},pick,space);
-  if(state.slots.length>1){const x=el('button',{type:'button',textContent:'x',ariaLabel:`Remove sheet ${i+1}`});x.onclick=()=>{state.slots.splice(i,1);render()};row.append(x)}
+  const row=el('div',{className:'pick'},pick);
+  if(state.slots.length>1){const x=el('button',{type:'button',id:'drop'+i,textContent:'x',ariaLabel:`Remove sheet ${i+1}`});x.onclick=()=>{state.slots.splice(i,1);render()};row.append(x)}
+  row.append(space);
   return el('div',{},row,el('small'),el('div',{className:'sample'}));
  }));
 }
@@ -268,26 +285,37 @@ function render(){
  for(const id of ['size','lead','blur','ink'])$(id).value=state[id];
  if($('text').value!==state.text)$('text').value=state.text;
  $('preset').value=PRESETS.find(p=>p[1]===state.text)?.[0]||'';
- const focus=document.activeElement?.id;sheets();if(focus)$(focus)?.focus();
+ const focus=document.activeElement?.id;sheets();if(focus)($(focus)||$('font0')).focus();
  paint();look();save();
 }
 $('preset').append(el('option',{value:'',textContent:'Your own text'}),...PRESETS.map(p=>el('option',{textContent:p[0],value:p[0]})));
 $('preset').onchange=e=>{const p=PRESETS.find(p=>p[0]===e.target.value);if(p){state.text=p[1];render()}};
-$('text').oninput=e=>{if(e.data?.trim())strike([...e.data].pop());state.text=e.target.value;$('preset').value='';paint();save()};
+$('text').oninput=e=>{state.text=e.target.value;$('preset').value='';paint();save();if(e.data?.trim())strike([...e.data].pop())};
 for(const id of ['size','lead','blur'])$(id).oninput=e=>{state[id]=+e.target.value;paint();save()};
 $('ink').onchange=e=>{state.ink=e.target.value;paint();save()};
 
 // ---- pictures as arrays of ink from 0 to 1
+// Blur a w by h picture: once along the rows, then once down the columns
 function gauss(src,w,h,sigma){
  if(!sigma)return src;
- const r=Math.ceil(sigma*3),k=Array.from({length:2*r+1},(_,i)=>Math.exp(-((i-r)**2)/(2*sigma*sigma))),sum=k.reduce((a,b)=>a+b);
- const pass=(a,step,len,lines,next)=>{const out=new Float32Array(a.length);for(let j=0;j<lines;j++)for(let i=0;i<len;i++){let t=0;for(let q=-r;q<=r;q++){const p=i+q;if(p>=0&&p<len)t+=a[j*next+p*step]*k[q+r]}out[j*next+i*step]=t/sum}return out};
+ const r=Math.ceil(sigma*3),kernel=Array.from({length:2*r+1},(_,i)=>Math.exp(-((i-r)**2)/(2*sigma*sigma))),sum=kernel.reduce((a,b)=>a+b);
+ // step: gap between neighbours on a line. next: gap between lines
+ const pass=(from,step,length,lines,next)=>{
+  const to=new Float32Array(from.length);
+  for(let line=0;line<lines;line++)for(let i=0;i<length;i++){
+   let total=0;
+   for(let q=-r;q<=r;q++)if(i+q>=0&&i+q<length)total+=from[line*next+(i+q)*step]*kernel[q+r];
+   to[line*next+i*step]=total/sum;
+  }
+  return to;
+ };
  return pass(pass(src,1,w,h,w),w,h,w,1);
 }
 function inkOf(c,w,h){const d=c.getImageData(0,0,w,h).data,a=new Float32Array(w*h);for(let i=0;i<a.length;i++)a[i]=1-d[i*4]/255;return a}
 
 // ---- lookalikes: the same method as tools/similarity.py, at a quarter of the resolution, so scores differ by up to about half a point
 const PAIRS=[['I','l'],['l','1'],['I','1'],['O','0'],['B','8'],['S','5'],['Z','2'],['rn','m'],['b','d'],['a','o'],['c','e'],['u','v']];
+// 400 px canvas, small x 100 px tall, baseline at 260, shrunk to 100 by 100
 function letter(f,text){
  const c=el('canvas',{width:400,height:400}).getContext('2d',{willReadFrequently:true});
  c.fillStyle='#fff';c.fillRect(0,0,400,400);c.fillStyle='#000';c.font=cssFont(f,100/xHeight(f));
@@ -305,17 +333,19 @@ function twoInks(canvas,a,b,left){
  const im=new ImageData(100,100);
  for(let i=0;i<1e4;i++){const r=[181,18,42],u=[20,70,190];for(let k=0;k<3;k++)im.data[i*4+k]=255*(1-Math.min(1,a[i])*(1-r[k]/255))*(1-Math.min(1,b[i])*(1-u[k]/255));im.data[i*4+3]=255}
  const t=el('canvas',{width:100,height:100});t.getContext('2d').putImageData(im,0,0);
+ // crop to the middle 64 by 64, where the letters are
  const c=canvas.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(t,18,20,64,64,left,0,300,300);
 }
 for(const [a,b] of PAIRS){const x=el('button',{type:'button',textContent:`${a} ${b}`});x.dataset.pair=a+b;x.onclick=()=>{state.pair=a+b;look();save()};$('pairs').append(x)}
+const BLUR=4.5; // BLUR in tools/similarity.py is 18 at four times the resolution
 function look(){
  const [a,b]=PAIRS.find(p=>p.join('')===state.pair)||PAIRS[0];
  for(const x of $('pairs').children)x.ariaPressed=String(x.dataset.pair===a+b);
  $('look').replaceChildren(...state.slots.map(slot=>{
-  const f=font(slot.f),A=letter(f,a),B=letter(f,b),Ab=gauss(A,100,100,4.5),Bb=gauss(B,100,100,4.5),n=overlap(Ab,Bb);
+  const f=font(slot.f),A=letter(f,a),B=letter(f,b),Ab=gauss(A,100,100,BLUR),Bb=gauss(B,100,100,BLUR),n=[...a+b].some(c=>lacks(f,c))?NaN:overlap(Ab,Bb);
   const canvas=el('canvas',{width:600,height:300,role:'img',ariaLabel:`${a} over ${b} in ${f.name}, sharp and blurred`});
   twoInks(canvas,A,B,0);twoInks(canvas,Ab,Bb,300);
-  return el('div',{},el('div',{className:'name',textContent:f.name}),el('div',{className:'score',textContent:n.toFixed(1)}),canvas);
+  return el('div',{},el('div',{className:'name',textContent:f.name}),el('div',{className:'score',textContent:isNaN(n)?'no score':n.toFixed(1)}),canvas);
  }));
 }
 
@@ -323,32 +353,45 @@ function look(){
 const CDN='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js',SRI='sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM';
 const READ={random:()=>'Il1O0 B8S5Z rnmcl 1lI0O\n5S8Bb dqpg9 6Gvyu nceoa\nOI0l1 8B2Zz mrnvw 9gqji',words:()=>'The night train leaves at nine.\nBring warm gloves, a map and soup.\nFifty small birds sat on the wire.',own:()=>wrap([...state.text].slice(0,200).join(''))};
 const wrap=t=>t.split('\n').flatMap(l=>l.match(/.{1,38}(\s|$)|\S{38}/g)||[]).map(l=>l.trim()).filter(Boolean).join('\n');
-let worker,busy=false;
+let worker;
+const tell=t=>{$('ocrStatus').textContent=t};
 function reader(){
  return worker??=(async()=>{
   if(!window.Tesseract)await new Promise((ok,no)=>{const s=el('script',{src:CDN,integrity:SRI,crossOrigin:'anonymous'});s.onload=ok;s.onerror=()=>{s.remove();no(Error('download'))};document.head.append(s)});
-  const w=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status!=='recognizing text'){$('ocrStatus').textContent='Getting the program ready...';$('ocrBar').value=m.progress}},errorHandler:()=>{}});
+  const logger=m=>{if(m.status!=='recognizing text'){tell('Getting the program ready...');$('ocrBar').value=m.progress}};
+  // a failed language download is only reported to errorHandler; the promise from createWorker never settles
+  const w=await new Promise((ok,no)=>{Tesseract.createWorker('eng',1,{logger,errorHandler:no}).then(ok,no)});
   await w.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'150'});return w;
  })().catch(e=>{worker=null;throw e});
 }
-function picture(f,text,x,blur){
+function picture(f,text,x,blur,style){
  const px=x/xHeight(f),lines=text.split('\n'),step=Math.ceil(px*1.6),pad=Math.ceil(x*2)+6;
- ctx.font=cssFont(f,px);
+ ctx.font=cssFont(f,px,style);
  const w=Math.ceil(Math.max(...lines.map(l=>ctx.measureText(l).width)))+2*pad,h=step*lines.length+2*pad;
  const canvas=el('canvas',{width:w,height:h}),c=canvas.getContext('2d',{willReadFrequently:true});
- c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#000';c.font=cssFont(f,px);
+ c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#000';c.font=cssFont(f,px,style);
  lines.forEach((l,i)=>c.fillText(l,pad,pad+step*(i+.75)));
  if(blur){const a=gauss(inkOf(c,w,h),w,h,blur),im=c.createImageData(w,h);a.forEach((v,i)=>{im.data.fill(255*(1-v),i*4,i*4+3);im.data[i*4+3]=255});c.putImageData(im,0,0)}
  return canvas;
 }
 // Line up what was printed with what was read, then list each letter as [printed, read]
 function align(want,got){
- const a=[...want.replace(/\s/g,'')],b=[...got.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\s/g,'')];
- const D=Array.from({length:a.length+1},(_,i)=>{const r=new Uint16Array(b.length+1);r[0]=i;return r});for(let j=0;j<=b.length;j++)D[0][j]=j;
- for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)D[i][j]=Math.min(D[i-1][j-1]+(a[i-1]!==b[j-1]),D[i-1][j]+1,D[i][j-1]+1);
- const out=[];let i=a.length,j=b.length;
- while(i||j){if(i&&j&&D[i][j]===D[i-1][j-1]+(a[i-1]!==b[j-1]))out.push([a[--i],b[--j]]);else if(i&&D[i][j]===D[i-1][j]+1)out.push([a[--i],'']);else out.push(['',b[--j]])}
- return{steps:out.reverse(),total:a.length,wrong:D[a.length][b.length]};
+ // curly and straight quotes count as the same, and so do dashes and hyphens
+ const letters=t=>[...t.replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\s/g,'')];
+ const a=letters(want),b=letters(got);
+ // D[i][j]: fewest changes that turn the first i letters of a into the first j of b
+ const D=Array.from({length:a.length+1},(_,i)=>[i]);
+ for(let j=0;j<=b.length;j++)D[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+  D[i][j]=Math.min(D[i-1][j-1]+(a[i-1]!==b[j-1]),D[i-1][j]+1,D[i][j-1]+1);
+ const steps=[];
+ let i=a.length,j=b.length;
+ while(i||j){
+  if(i&&j&&D[i][j]===D[i-1][j-1]+(a[i-1]!==b[j-1]))steps.push([a[--i],b[--j]]);
+  else if(i&&D[i][j]===D[i-1][j]+1)steps.push([a[--i],'']);
+  else steps.push(['',b[--j]]);
+ }
+ return{steps:steps.reverse(),total:a.length,wrong:D[a.length][b.length]};
 }
 const percent=r=>Math.max(0,Math.round(100*(1-r.wrong/r.total)));
 function transcript(text,steps){
@@ -366,31 +409,48 @@ function mixups(steps){
  return[...n].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([t,c])=>c>1?`${t} (${c} times)`:t).join(', ');
 }
 const meter=n=>{const i=el('i');i.style.width=n+'%';return el('span',{className:'bar'},i)};
-const textFor=()=>READ[$('ocrText').value]();
 async function run(job){
- if(busy)return;const text=textFor();if(!text.replace(/\s/g,''))return $('ocrStatus').textContent='There is no text to read. Type some at the top of the page.';
- busy=true;for(const id of ['ocrRun','ocrSweep'])$(id).disabled=true;$('ocrBar').hidden=false;$('ocrBar').value=0;$('ocrStatus').textContent='Downloading the program...';
- try{const w=await reader();await job(w,text,state.slots.map(s=>font(s.f)));$('ocrStatus').textContent='Done.'}
- catch(e){console.error(e);$('ocrStatus').textContent="The reading program couldn't be loaded or stopped early. Check your connection and try again."}
- busy=false;for(const id of ['ocrRun','ocrSweep'])$(id).disabled=false;$('ocrBar').hidden=true;
+ const text=READ[$('ocrText').value]();
+ if(!text.trim())return tell('There is no text to read. Type some at the top of the page.');
+ const fonts=state.slots.map(s=>font(s.f)),style={bold:state.bold,italic:state.italic};  // keys pressed during a run don't change it
+ const lock=on=>{$('ocrRun').disabled=$('ocrSweep').disabled=on;$('ocrBar').hidden=!on};
+ lock(true);$('ocrBar').value=0;tell('Downloading the program...');
+ try{await job(await reader(),text,fonts,style);tell('Done.')}
+ catch(e){console.error(e);tell("The reading program couldn't be loaded or stopped early. Check your connection and try again.")}
+ lock(false);
 }
-const readOne=async(w,f,text,x,blur)=>{const canvas=picture(f,text,x,blur);return{canvas,...align(text,(await w.recognize(canvas)).data.text)}};
-$('ocrRun').onclick=()=>run(async(w,text,fonts)=>{
- const out=el('div',{className:'cols'}),x=+$('ocrSize').value,blur=+$('ocrBlur').value;
+const readOne=async(w,f,text,x,blur,style)=>{const canvas=picture(f,text,x,blur,style);return{canvas,...align(text,(await w.recognize(canvas)).data.text)}};
+// The result keeps its own column count, so adding or removing a sheet later doesn't disturb it
+const result=(className,fonts,...kids)=>{const e=el('div',{className},...kids);e.style.setProperty('--n',fonts.length);return e};
+$('ocrRun').onclick=()=>run(async(w,text,fonts,style)=>{
+ const out=result('cols',fonts),x=+$('ocrSize').value,blur=+$('ocrBlur').value;
  for(const [i,f] of fonts.entries()){
-  $('ocrStatus').textContent=`Reading ${f.name}...`;$('ocrBar').value=i/fonts.length;
-  const r=await readOne(w,f,text,x,blur);r.canvas.className='saw';r.canvas.style.width=r.canvas.width*2+'px';r.canvas.role='img';r.canvas.ariaLabel=`The picture of ${f.name} given to the computer`;
-  out.append(el('div',{},el('div',{className:'name',textContent:f.name}),el('p',{className:'note',textContent:'The picture it was given, shown at twice its size'}),r.canvas,el('p',{className:'note',textContent:'What it read, with mistakes marked'}),transcript(text,r.steps),
+  tell(`Reading ${f.name}...`);$('ocrBar').value=i/fonts.length;
+  const r=await readOne(w,f,text,x,blur,style);
+  Object.assign(r.canvas,{role:'img',ariaLabel:`The picture of ${f.name} given to the computer`}).style.width=r.canvas.width*2+'px';
+  out.append(el('div',{},
+   el('div',{className:'name',textContent:f.name}),
+   el('p',{className:'note',textContent:'The picture it was given, shown at twice its size. Scroll it sideways if it is cut off.'}),
+   el('div',{className:'saw',tabIndex:0},r.canvas),
+   el('p',{className:'note',textContent:'What it read, with mistakes marked'}),
+   transcript(text,r.steps),
    el('p',{textContent:r.wrong?`${percent(r)}% right. ${mixups(r.steps)}.`:'It read every letter correctly.'})));
  }
  $('computerOut').replaceChildren(out);
 });
-$('ocrSweep').onclick=()=>run(async(w,text,fonts)=>{
- const sizes=[5,6,7,8,10,12,16],blur=+$('ocrBlur').value,grid=el('div',{className:'sizes'},el('div',{},el('span',{className:'note',textContent:'Size'}),...fonts.map(f=>el('span',{className:'name',textContent:f.name}))));
+$('ocrSweep').onclick=()=>run(async(w,text,fonts,style)=>{
+ const sizes=[5,6,7,8,10,12,16],blur=+$('ocrBlur').value;
+ const grid=result('sizes',fonts,el('div',{},el('span',{className:'note',textContent:'Size'}),...fonts.map(f=>el('span',{className:'name',textContent:f.name}))));
  let done=0;
- for(const x of sizes){const row=el('div',{},el('span',{textContent:`${x}\u00a0px`}));
-  for(const f of fonts){$('ocrStatus').textContent=`Reading ${f.name} at ${x} pixels...`;$('ocrBar').value=done++/(sizes.length*fonts.length);const n=percent(await readOne(w,f,text,x,blur));row.append(el('span',{className:'cell'},meter(n),el('span',{textContent:n+'%'})))}
-  grid.append(row)}
+ for(const x of sizes){
+  const row=el('div',{},el('span',{textContent:`${x}\u00a0px`}));
+  for(const f of fonts){
+   tell(`Reading ${f.name} at ${x} pixels...`);$('ocrBar').value=done++/(sizes.length*fonts.length);
+   const n=percent(await readOne(w,f,text,x,blur,style));
+   row.append(el('span',{className:'cell'},meter(n),el('span',{textContent:n+'%'})));
+  }
+  grid.append(row);
+ }
  $('computerOut').replaceChildren(el('p',{textContent:'Letters read correctly at each height of a small x. One run is a small sample, so ignore small gaps.'}),grid);
 });
 for(const id of ['ocrSize','ocrBlur'])($(id).oninput=()=>{$(id+'Out').textContent=$(id).value})();
@@ -411,24 +471,33 @@ const SRC={
  franklin:['Wikipedia, Franklin Gothic','https://en.wikipedia.org/wiki/Franklin_Gothic'],
  variable:['Wikipedia, Variable font','https://en.wikipedia.org/wiki/Variable_font'],
  braille:['Braille Institute','https://www.brailleinstitute.org/freefont/']};
-const TYPED=['courier','typewriter','menlo','consolas','franklin'],SERIF=['times','georgia','franklin'],SANS=['arial','helvetica','roboto','franklin'];
+const FIXED=['courier','menlo','consolas'],TYPED=['courier','typewriter','menlo','consolas','franklin'],SERIF=['times','georgia','franklin'],SANS=['arial','helvetica','roboto','franklin'];
+// [topic, title, text, sources, setup]
 const L=[
- ['History','The missing 1','Cornell University Library keeps an L.C. Smith typewriter from about 1915 to 1925 with no 1 key. You typed a small l instead. The two looked alike, so nobody minded. A computer does mind: to it, l and 1 are different characters.',['cornell'],{text:'Il1 in 1911\nll11 lI1l',fonts:[TYPED,['pisar']],size:56,pair:'l1'}],
- ['History','One width for every letter','Most typewriters move the paper the same distance after every key. So i gets long slabs to fill its space, and m is squeezed. Pisar sits in between: its letters take 2 to 6 steps of one grid, so some words still line up.',[],{text:'Million\nMinimum\nBilling',fonts:[TYPED,['pisar'],SANS],size:56}],
+ ['History','The missing 1','Cornell University Library keeps an L.C. Smith typewriter from about 1915 to 1925 with no 1 key. You typed a small l instead. The two looked alike, so it usually worked. A computer does mind: to it, l and 1 are different characters.',['cornell'],{text:'Il1 in 1911\nll11 lI1l',fonts:[TYPED,['pisar']],size:56,pair:'l1'}],
+ ['History','One width for every letter','Most typewriters move the paper the same distance after every key. So i gets long slabs to fill its space, and m is squeezed. Pisar sits in between: its letters take 2 to 6 steps of one grid, so letters on different lines still line up now and then.',[],{text:'Million\nMinimum\nBilling',fonts:[FIXED,['pisar'],SANS],size:56}],
  ['History','Letters drawn for machines','In the 1960s, people changed the letters to suit the scanner. OCR-A, issued in 1966, has odd shapes that a machine could tell apart. OCR-B followed in 1968, drawn by Adrian Frutiger to be easier on people. Software has since learned to read ordinary fonts, though not equally well.',['ocra','ocrb'],{text:'0O 1lI 8B 5S 2Z',fonts:[['pisar'],SANS],size:56,to:'ocr'}],
  ['History','The gothic behind Pisar','American Type Founders issued Franklin Gothic in 1902, designed by Morris Fuller Benton. In American printing, "gothic" meant a plain letter without serifs. Libre Franklin is a modern open version. Pisar borrows the sturdy build and adds capitals from the older meaning of gothic.',['franklin'],{text:'Quick Headlines\nNews at Eleven',fonts:[['franklin'],['pisar']],size:52}],
- ['Trends','Letters that refuse to look alike','Many newer interface fonts exaggerate small differences: a slashed zero, a tail on l, a spur on G. Braille Institute designed Atkinson Hyperlegible in 2019 around that idea. Compare its I, l and 1 with an older sans.',['braille'],{text:'Il1 O0 B8 S5\nIllicit 1010',fonts:[['atkinson'],SANS],size:52,pair:'Il'}],
+ ['Trends','Letters that refuse to look alike','Many newer interface fonts exaggerate small differences: a slashed zero, a tail on l, a spur on G. Braille Institute designed Atkinson Hyperlegible in 2019 around that idea. The sheet shows its newer version, Atkinson Hyperlegible Next. Compare its I, l and 1 with an older sans.',['braille'],{text:'Il1 O0 B8 S5\nIllicit 1010',fonts:[['atkinson'],SANS],size:52,pair:'Il'}],
  ['Trends','One file, many weights','In 2016 Adobe, Apple, Google and Microsoft announced variable fonts, which hold a whole range of weights in one file. Pisar is still the older kind, with four separate files. Press Bold and Italic to switch between them.',['variable'],{text:'Regular or bold,\none file or four?',fonts:[['pisar'],SANS],size:48}],
- ['Accessibility','Fonts made for dyslexia','The Dyslexie font did help struggling readers in one study, by 7% more words a minute. When Arial was given the same spacing, the gap was no longer significant. A larger study of Dyslexie, and one of OpenDyslexic, found no gain in speed or accuracy. Spacing is worth trying first, but in one study, widening letters without widening words slowed children down. Some people still like these fonts, and that is a good enough reason to offer them.',['marinus','kuster','wery','galliussi'],{text:PRESETS[2][1],fonts:[SANS,SANS],spacing:['normal','both'],size:24,lead:1.5}],
- ['Accessibility','The typewriter did well','In a 1996 study, the top reading speed of 42 people with low vision was 10% slower in Times than in Courier Bold. People with typical sight were 5% faster in Times. In 2018, two fonts designed for macular degeneration did no better than Courier. Wider spacing went with better reading, while how simple the letters were made no clear difference. Courier New is thinner than the Courier Bold in the first study, so press Bold to get closer to it.',['mansfield','xiong'],{text:'Everyone packed a lunch\nand walked to the lake.',fonts:[['times','georgia','franklin'],TYPED],size:34,blur:2}],
+ ['Accessibility','Fonts made for dyslexia','The Dyslexie font did help struggling readers in one study, by 7% more words a minute. When Arial was given the same spacing, the gap was no longer significant. A larger study of Dyslexie found no gain in speed or accuracy. Neither did a very small study of OpenDyslexic. Spacing is worth trying first, but in one study, widening letters without widening words slowed children down. Some people still like these fonts, and that is a good enough reason to offer them.',['marinus','kuster','wery','galliussi'],{text:PRESETS[2][1],fonts:[SANS,SANS],spacing:['normal','both'],size:24,lead:1.5}],
+ ['Accessibility','The typewriter did well','In a 1996 study, the top reading speed of 42 people with low vision was 10% slower in Times than in Courier Bold. People with typical sight were 5% faster in Times. In 2018, two fonts designed for macular degeneration did no better than Courier. Fonts with wider spacing could be read at smaller sizes, but top reading speed was a little slower. How simple the letters were made no clear difference. Courier New is thinner than the Courier Bold in the first study, so press Bold to get closer to it.',['mansfield','xiong'],{text:'Everyone packed a lunch\nand walked to the lake.',fonts:[['times','georgia','franklin'],TYPED],size:34,blur:2}],
  ['Accessibility','Let people change it','The web accessibility guidelines don\'t name a good font. They ask that text can double in size, and that nothing breaks when a reader adds space between lines, letters and words. The second sheet uses the letter and word spacing from that test.',['wcag'],{text:PRESETS[4][1],fonts:[['pisar'],['pisar']],spacing:['normal','wcag'],size:30,lead:1.5}],
  ['Readability','The same size isn\'t the same size','Both sheets are set at the same point size, but one looks bigger. Its small letters fill more of the space. That height is called the x-height, and it says more about how large text looks than the point size does. Press Match x-height to even them up.',['legge'],{text:'same size, honest\nHamburger 12',fonts:[SERIF,['verdana','atkinson']],size:44,match:false}],
  ['Readability','Bigger helps, up to a point','Below a certain size, reading slows sharply. Above it, speed levels off across about a tenfold range of sizes. At 40 cm from the page, that range starts at a small x about 1.4 mm tall. The figures are for people with typical sight, and people with low vision often need more. Drag Size down until you slow down.',['legge'],{text:PRESETS[2][1],fonts:[SERIF,SANS],size:16,lead:1.45}],
- ['Readability','Do serifs help?','Researchers drew one font with and without serifs and changed nothing else. Reading speed was the same. Serifs helped very slightly at the smallest sizes, probably because they push letters apart. The two fonts here differ in much more than serifs, which is why comparing them can\'t settle it.',['arditi'],{text:PRESETS[2][1],fonts:[SERIF,SANS],size:24,lead:1.45}],
+ ['Readability','Do serifs help?','Researchers drew one font with no serifs, small serifs and larger ones, keeping the letter shapes the same. In a very small study, serifs made no measurable difference to reading speed. They helped very slightly at the smallest sizes, probably because they push letters apart. The two fonts here differ in much more than serifs, which is why comparing them can\'t settle it.',['arditi'],{text:PRESETS[2][1],fonts:[SERIF,SANS],size:24,lead:1.45}],
  ['Style','Capitals with a change of clothes','Pisar starts words with Old English capitals. Two or more capitals together switch to a plain set, because a row of Old English capitals is heavy going. Try typing your own initials.',[],{text:'Save the PDF\nAsk NASA Again',fonts:[['pisar'],SANS],size:56}],
  ['Style','Bold without the shove','In most fonts bold is wider, so making a word bold moves everything after it. Pisar keeps the same widths. Press Bold a few times and watch where the lines end.',[],{text:'57 of 75 files selected\nSave Changes',fonts:[['pisar'],SANS],size:38}],
  ['Style','A worn ribbon','Rough edges say "old document" before you read a word. They also eat the small details that keep letters apart. The wear here is an effect. Press Worn ribbon to take it off.',[],{text:'Dear Sir, 18 Hill Rd\nIl1 O0 B8 S5',fonts:[TYPED,['pisar']],size:44,worn:true}]];
-function usable(){for(const s of state.slots)if(font(s.f).missing||font(s.f).id!==s.f)s.f=['courier','franklin','atkinson'].find(id=>!font(id).missing&&!state.slots.some(o=>o.f===id))||'franklin'}
+// Swap out fonts this computer doesn't have, and opened files that are gone
+function usable(){
+ for(const slot of state.slots){
+  const f=font(slot.f);  // an unknown id falls back to Pisar
+  if(f.id===slot.f&&!f.missing)continue;
+  const free=id=>!font(id).missing&&!state.slots.some(s=>s.f===id);
+  slot.f=['courier','franklin','atkinson'].find(free)||'franklin';
+ }
+}
 function teach([,title,,,set]){
  const {fonts,spacing=[],to,...rest}=set,missing=[];
  const slots=fonts.map((list,i)=>{const f=list.find(id=>!font(id).missing)||'pisar';if(f!==list[0])missing.push(`${font(list[0]).name} isn't on this computer, so this shows ${font(f).name}.`);return{f,sp:spacing[i]||'normal'}});
@@ -447,6 +516,7 @@ function lessons(){
   return el('article',{},el('h3',{textContent:l[1]}),el('p',{textContent:l[2]}),b,...(src.length?[el('p',{className:'note'},...src)]:[]));
  }));
 }
+if(!L.some(l=>l[0]===state.topic))state.topic=FIRST.topic;
 for(const t of new Set(L.map(l=>l[0]))){const b=el('button',{type:'button',textContent:t});b.onclick=()=>{state.topic=t;lessons();save()};$('tabs').append(b)}
 
 lessons();

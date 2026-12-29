@@ -4,8 +4,8 @@
 |---|---|
 | Owner | Robert Hoekstra, Awry Labs |
 | Status | Draft 0.2: working font in four styles, not ready to release |
-| Date | December 27, 2026 |
-| Next milestone | M2, character set |
+| Date | December 29, 2026 |
+| Next milestone | M2, accents (symbols are done) |
 
 Pisar is a Slavic word for "scribe", pronounced PEE-sar. The working name was "Awry Gothic" (see [D1](#9-open-decisions)).
 
@@ -130,7 +130,7 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux only | Screenshots at 12, 14, 17 and 22 px approved |
 | R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Not tested | No clipping or collisions |
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
-| R12 | Web files stay small | P1 | Done, about 10 KB each | Under 40 KB per style after M2 |
+| R12 | Web files stay small | P1 | Done, 11 to 14 KB each | Under 40 KB per style after M2 |
 | R13 | Fixed-width sibling | P2 | Not started | See [M5](#8-roadmap) |
 | R15 | Font playground | P1 | Built, approved 2026-12-29 | See [Playground](#playground) |
 | R14 | Variable font | P2 | Not started | Outlines don't match point for point today, so it needs a drawing plan first |
@@ -175,6 +175,7 @@ Similarity scores come from `tools/similarity.py`. 100 means identical under blu
 - **K14. `t` and `1` became more alike in M1,** from 96.8 to 98.0, because of the larger flag on `1`. Franklin scores 95.9 and Atkinson 96.7. The lookalike tool doesn't track this pair yet. **Accepted by Robert on 2026-12-27:** he compared three higher flags and prefers the current `1`, so don't redraw it for this.
 - **K15. Bold double quotes are slightly smaller than bold single quotes,** and bold `g` has a small flat corner inside its lower bowl. Both show only at large sizes.
 - **K16. `+` and `×` are nearly identical under blur,** at 99.3 against 98.5 for Franklin and 98.2 for Atkinson. Shrinking `×` barely helps, because both are crosses of the same weight. `÷` scores 97.6 against `+`, below both reference fonts.
+- **K17. Small unevenness in the symbols.** One stroke of `✕` is thicker than the other (112 and 92 units), which shows most in italic. The diagonal arrows sit 15 units off centre. In bold, vertical arrows are slightly thicker than horizontal ones (127 and 114 units). None of this shows at interface sizes.
 
 ## 8. Roadmap
 
@@ -225,7 +226,7 @@ Robert asked on 2026-12-29 for an interactive page for testing, comparing and le
 
 - **Compare:** up to four sheets, each with its own font and spacing. Pisar, Libre Franklin and Atkinson Hyperlegible Next are included. Other fonts come from the visitor's computer, or from a file they open, which never leaves it.
 - **Lookalikes:** the method of `tools/similarity.py` in the browser. Scores differ by up to about half a point because it works at a lower resolution.
-- **What a computer sees:** Tesseract.js 7.0.0, loaded from jsDelivr only when someone presses a button, about 5 MB. It is framed as a test of computers, never of people, and says which fonts Tesseract was trained on.
+- **What a computer sees:** Tesseract.js 7.0.0, loaded from jsDelivr only when someone presses a button, about 5 MB. It is framed as a test of computers, never of people, and names some of the fonts Tesseract was trained on.
 - **Lessons:** every research claim links to its source. Check the paper before changing one.
 - **Theme:** the typewriter stays around the samples. The worn ribbon is an effect that starts off.
 - Add Pisar Fixed when its shapes are approved.
@@ -256,7 +257,7 @@ These are Robert's. Don't settle them by default. D1 and D3 are decided and kept
 
 - **Purpose-built fonts help modestly.** In 19 readers with macular degeneration, two fonts designed for them allowed smaller print than Helvetica or Times, but neither beat Courier [1].
 - **Letter tops matter in words.** Removing the upper half of words hurts reading more than removing the lower half. Earlier work found no such advantage for isolated letters [2].
-- **Fixed width can help near the limit of vision.** It gave an advantage at small sizes, while proportional text was slightly faster at large sizes [3]. A later review calls font effects small overall [4].
+- **Fixed width can help near the limit of vision.** Courier could be read at smaller sizes than Times. At top speed, readers with typical sight were 5% faster with Times, but readers with low vision were 10% slower [3]. A later review calls font effects small overall [4].
 - **Evidence on weight is mixed.** One thesis links stroke widths of 22–33% of x-height to better legibility in low vision [5]. A study of central vision loss found no gain in reading speed from strokes bolder than standard [6]. Regular sits just under that range at 21%, and bold is inside it.
 - **Alignment is a design choice.** No evidence was found that it improves reading.
 - **The blur screen is not evidence of readability.** It only catches regressions.
