@@ -5,7 +5,7 @@
 | Owner | Robert Hoekstra, Awry Labs |
 | Status | Draft 0.2: working font in four styles, not ready to release |
 | Date | December 29, 2026 |
-| Next milestone | M2, accents (symbols are done) |
+| Next milestone | M2, the last Latin-1 signs |
 
 Pisar is a Slavic word for "scribe", pronounced PEE-sar. The working name was "Awry Gothic" (see [D1](#9-open-decisions)).
 
@@ -87,6 +87,19 @@ All values are font units, 1000 per em. The source of truth is `sources/metrics.
 | 5 | `&` `A` `B` `C` `D` `G` `H` `K` `N` `O` `Q` `R` `U` `V` `X` `Y` `¶` `✓` `✕` `✗` |
 | 6 | `%` `@` `M` `W` `m` `w` `—` `…` `©` `®` `™` `←` `→` `↔` |
 
+An accented letter is as wide as its plain letter. The extra letters are:
+
+| Units | Characters |
+|---|---|
+| 2 | `ı` `ȷ` `ł` `‚` |
+| 3 | `ľ` `ŀ` `ŧ` `ſ` `„` |
+| 4 | `ß` `ð` `þ` `ø` `đ` `ħ` `ŋ` `ĸ` `ĳ` `Þ` `Ł` `Ŧ` |
+| 5 | `ď` `Ð` `Đ` `Ø` `Ħ` `Ŋ` |
+| 6 | `æ` `œ` `Æ` `Œ` `ŉ` |
+| 7 | `Ĳ` |
+
+`ď` and `ľ` are one unit wider than `d` and `l`, because their caron sits beside the letter.
+
 The plain capitals have the same widths as the Old English ones, so swapping sets never reflows text.
 
 ### 4.3 Drawing rules
@@ -125,12 +138,12 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R4 | Capitals swap correctly in running text | P0 | Done | Tests pass |
 | R5 | Lookalike pairs meet the M1 targets | P0 | Done | See [M1](#8-roadmap) |
 | R6 | No seams, specks or missing parts | P0 | Ongoing | Proof sheets reviewed by eye at 400 px |
-| R7 | Western and Central European accents | P0 | Not started | See [M2](#8-roadmap) |
+| R7 | Western and Central European accents | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
 | R8 | Common interface symbols | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
 | R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux only | Screenshots at 12, 14, 17 and 22 px approved |
 | R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Not tested | No clipping or collisions |
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
-| R12 | Web files stay small | P1 | Done, 11 to 14 KB each | Under 40 KB per style after M2 |
+| R12 | Web files stay small | P1 | Done, 19 to 23 KB each | Under 40 KB per style after M2 |
 | R13 | Fixed-width sibling | P2 | Not started | See [M5](#8-roadmap) |
 | R15 | Font playground | P1 | Built, approved 2026-12-29 | See [Playground](#playground) |
 | R14 | Variable font | P2 | Not started | Outlines don't match point for point today, so it needs a drawing plan first |
@@ -142,6 +155,7 @@ sources/
   metrics.py      name, version and every family-wide number
   pen.py          drawing toolkit: strokes, polygons, contours, softening
   glyphs.py       lowercase, figures, punctuation; assembles the full set
+  accents.py      accent marks, accented letters, æ œ ß ð þ and similar
   symbols.py      money, legal marks, math, arrows, check and cross
   caps.py         Old English capitals
   plain_caps.py   plain capitals
@@ -198,9 +212,12 @@ None of the other 16 tracked pairs rose more than 0.3. Across all letters and fi
 ### M2. Character set
 
 - **Symbols first:** `… € £ ¥ ¢ © ® ™ ° × ÷ ± − ≤ ≥ ≠ § ¶ « » ‹ › ¡ ¿`, arrows, check and cross. Drawn on 2026-12-27 and approved by Robert on 2026-12-29. Money is as wide as a figure, `…` is exactly three periods, and arrows stay upright in italic so they still point the right way. `✕` and `✗` share one drawing.
-- **Accents:** Latin-1 and Latin Extended-A, built from shared marks so one change updates every letter.
-- Accented capitals need both an Old English and a plain form, and must be added to the `calt` and `ss01` classes. Otherwise "ÉCOLE" will mix the two sets.
-- Raise the line box if stacked accents need it. Settle this before anyone ships the font, because it changes line spacing.
+- **Accents:** Latin-1, Latin Extended-A and the Romanian `Ș ș Ț ț`. Drawn and approved on 2026-12-29. Each mark is drawn once in `accents.py` and placed on the finished letter, so one change updates every form.
+- Accented capitals have an Old English and a plain form, and `calt` and `ss01` swap them, so "ÉCOLE" stays in one set.
+- **Line box:** unchanged at 950 / −250. Every accent fits. Stacked accents, as in Vietnamese, would not, and they are outside this set.
+- `Ģ Ķ Ļ Ņ Ŗ` and `Ț ț` have a comma below, `Ş ş Ţ ţ` a cedilla.
+- The mark beside `ď ľ Ľ ť` is slimmer than an apostrophe and leans, so `ď` doesn't read as `d'`. FontBakery can't measure it and asks for a check by eye (`decomposed-outline`), which is expected.
+- **Still to do:** the Latin-1 signs `¤ ¦ ¨ ª ¬ ¯ ² ³ ´ µ ¸ ¹ º ¼ ½ ¾`.
 
 ### M3. Platform checks
 

@@ -7,6 +7,7 @@ their own bold drawing. Change both when you change one of those.
 
 import math
 
+from accents import LETTERS, recipes
 from caps import OLD_ENGLISH
 from metrics import ASC, CAP, DESC, OV, U, XH
 from pen import H, NIB, bar, cut, diag, diamond, flip, foot, half, join, outline, oval, poly, rect, ring, stem, stroke
@@ -440,3 +441,13 @@ _built, _built_bold = marks(G, BOLD)
 for _c, (_units, _path) in {**SYMBOLS, **_built}.items():
     G[_c] = (_units * U, _path)
 BOLD.update({**SYMBOLS_BOLD, **_built_bold})
+
+# --- low quotes, then the accented letters
+for _c, _raised in ("‚", "’"), ("„", "”"):
+    G[_c] = (G[_raised][0], remap(G[_raised][1], lambda x, y: (x, y - 576)))
+BOLD["„"] = remap(BOLD["”"], lambda x, y: (x, y - 576))
+for _c, (_units, _path) in LETTERS.items():
+    G[_c] = (_units * U, _path)
+RECIPES = recipes({_c: _width // U for _c, (_width, _) in G.items()})
+for _c, (_units, *_) in RECIPES.items():
+    G[_c] = (_units * U, None)  # width only: build.py puts these together

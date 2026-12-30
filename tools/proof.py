@@ -54,6 +54,27 @@ LOWER = ("abcdefghijklmnopq", "rstuvwxyz0123456789")
 MARKS = (".,:;!?'\"()[]{}/\\|-_", "+=<>*#$%&@^~`\u2013\u2014\u2018\u2019\u201c\u201d\u00b7\u2022")
 SYMBOLS = ("€£¥¢©®™§¶°×÷±\u2212≤≥≠…", "‹›«»¡¿←→↑↓↔↕↖↗↘↙✓✕")  # ✗ is the same drawing as ✕
 
+ACCENTS = (
+    "àáâãäåæçèéêëìíîïðñòóôõöøùúûüý",
+    "þÿßāăąćĉċčďđēĕėęěĝğġģĥħĩīĭįıĳĵȷķ",
+    "ĸĺļľŀłńņňŉŋōŏőœŕŗřśŝşšșţťŧțũū",
+    "ŭůűųŵŷźżžſ‚„",
+)
+ACCENTED_CAPS = (
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ",
+    "ØÙÚÛÜÝÞĀĂĄĆĈĊČĎĐĒĔĖĘĚĜĞ",
+    "ĠĢĤĦĨĪĬĮİĲĴĶĹĻĽĿŁŃŅŇŊŌ",
+    "ŎŐŒŔŖŘŚŜŞŠȘŢŤŦȚŨŪŬŮŰŲŴŶŸ",
+    "ŹŻŽ",
+)
+WORDS = (
+    "Élan vital à Genève, où l’été naît: œuvre, garçon",
+    "Größe über Straße, Äpfel, Österreich  ÉCOLE FRANÇAISE",
+    "El niño soñó: ¿qué pasó mañana?  Årsmøte på Færøyene",
+    "„Zażółć gęślą jaźń“  Příliš žluťoučký kůň úpěl ďábelské ódy",
+    "Árvíztűrő tükörfúrógép  Þórður  İstanbul, Iğdır  Ștefan și Țara",
+)
+
 if __name__ == "__main__":
     if not features.check("raqm"):
         sys.exit("Pillow needs Raqm support here, or the proofs would not swap capitals the way apps do.")
@@ -66,5 +87,9 @@ if __name__ == "__main__":
         sheet("punctuation", [(s, 110, t) for s in STYLES for t in MARKS])
         sheet("symbols", [(s, 110, t) for s in STYLES for t in SYMBOLS])
         icon()
+        sheet("accents", [(s, 100, t) for s in STYLES for t in ACCENTS], width=1950)
+        sheet("accented-capitals", [(s, 100, t) for s in STYLES for t in ACCENTED_CAPS], width=1850, calt=False)
+        sheet("accented-plain-capitals", [(s, 100, t) for s in STYLES for t in ACCENTED_CAPS], width=1850)
+        sheet("accented-words", [(s, 64, t) for s in STYLES for t in WORDS], width=2150)
         text = "Save Changes  Quick Export  Il1 O0 B8 S5 rn m  57 of 75"
         sheet("text-sizes", [(s, size, text) for size in (44, 28, 18, 14) for s in STYLES], width=1500)

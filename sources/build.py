@@ -23,22 +23,29 @@ from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import ttProgram
 
 import metrics as M
-from glyphs import BOLD, G
+from accents import compose
+from glyphs import BOLD, G, RECIPES
 from pen import join, soften
 from styles import embolden, remap, slant
 from symbols import ARROWS
 
 ROOT = Path(__file__).resolve().parent.parent
 STYLES = {"Regular": (False, False), "Bold": (True, False), "Italic": (False, True), "Bold Italic": (True, True)}
-UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 SMALL_MARKS = ".,:;\u00b7\u2022"  # softened less, or their points disappear
 ELLIPSIS = "…"  # set as three periods, so it matches "..." exactly
 
+
+def glyph_name(key):
+    char, dot, form = key.partition(".plain")
+    return UV2AGL.get(ord(char), f"uni{ord(char):04X}") + dot + form
+
+
 # calt: two or more capitals in a row become plain. ss01: plain capitals everywhere.
+CAPITALS = sorted(key for key in G if key + ".plain" in G)
 FEATURES = f"""
 languagesystem DFLT dflt; languagesystem latn dflt;
-@old = [{' '.join(UPPER)}];
-@plain = [{' '.join(c + '.plain' for c in UPPER)}];
+@old = [{' '.join(map(glyph_name, CAPITALS))}];
+@plain = [{' '.join(glyph_name(c + '.plain') for c in CAPITALS)}];
 lookup toPlain {{ sub @old by @plain; }} toPlain;
 feature calt {{
   sub @old' lookup toPlain @old;
@@ -48,14 +55,16 @@ feature ss01 {{ featureNames {{ name "Plain capitals"; }}; sub @old by @plain; }
 """
 
 
-def glyph_name(key):
-    return key if key.endswith(".plain") else UV2AGL.get(ord(key), f"uni{ord(key):04X}")
-
-
 def svg_name(key):
     """Safe on case-insensitive disks such as the macOS default."""
     name = glyph_name(key)
-    return name + "-cap" if len(key) == 1 and key in UPPER else name
+    return name + "-cap" if len(key) == 1 and key.isupper() else name
+
+
+def weigh(key, bold):
+    """The unsoftened drawing in regular or bold."""
+    path = G[key][1]
+    return embolden(BOLD.get(key, path), key) if bold else path
 
 
 def draw(key, bold, italic):
@@ -63,10 +72,12 @@ def draw(key, bold, italic):
     if key == ELLIPSIS:
         step, period = draw(".", bold, italic)
         return width, join(*(remap(period, lambda x, y, dx=i * step: (x + dx, y)) for i in range(3)))
-    if path is None:
+    if key in RECIPES:
+        path = compose(RECIPES[key], lambda base: weigh(base, bold), lambda base: G[base][0], bold)
+    elif path is None:
         return width, None
-    if bold:
-        path = embolden(BOLD.get(key, path), key)
+    else:
+        path = weigh(key, bold)
     path = soften(path, 5, 8) if key in SMALL_MARKS else soften(path)
     if italic and key not in ARROWS:  # a slanted arrow would point somewhere else
         path = slant(path)

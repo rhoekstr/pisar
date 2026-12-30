@@ -34,7 +34,7 @@ def embolden(p, ch):
     keep_height = cap_height or ch[0].isalnum() or ch[0] in "@¢¡¿"  # others may grow taller in bold
     tall = CAP if cap_height else XH
     knots = [(-DY, 0), (tall + DY, tall)]
-    if ch[0] in "bdfhklijt":
+    if ch[0] in "bdfhklijtßðþſ":
         knots.append((y1, y1 - DY))
 
     def fy(y):

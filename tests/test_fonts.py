@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -82,6 +83,19 @@ def test_capital_swapping(style):
     assert shape(style, "PDF", {"calt": False})[0] == ["P", "D", "F"]
     assert shape(style, "Save", {"ss01": True})[0][0] == "S.plain"
     assert shape(style, "PDF")[1] == shape(style, "PDF", {"calt": False})[1]
+
+
+@each_style
+def test_accented_letters(style):
+    """Every letter of Latin-1 and Latin Extended-A is there, as wide as its plain letter, and swaps like it."""
+    cmap = FONTS[style].getBestCmap()
+    letters = [chr(c) for c in range(0xC0, 0x180)]
+    assert not [c for c in letters if ord(c) not in cmap]
+    # beside a tall letter the caron becomes an apostrophe, which needs more room on d and l
+    plain = {c: unicodedata.normalize("NFD", c)[0] for c in letters if c not in "ďľ"}
+    assert not [c for c, base in plain.items() if shape(style, c)[1] != shape(style, base)[1]]
+    assert shape(style, "École")[0][0] == "Eacute"
+    assert shape(style, "ÉCOLE")[0] == ["Eacute.plain", "C.plain", "O.plain", "L.plain", "E.plain"]
 
 
 @each_style
