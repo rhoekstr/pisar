@@ -117,6 +117,11 @@ def cedilla(b):
     )
 
 
+def lone_cedilla(b):
+    """Without the part that sits inside a letter."""
+    return cut(cedilla(b), rect(-200, 0, 200, 100))
+
+
 def ogonek(b, x=44, y=44):
     w = 88 if b else 74
     return stroke(
@@ -264,6 +269,14 @@ ABOVE = {
     "\u030b": double_acute,
     "\u030c": caron,
 }
+
+
+def lone_marks(units):
+    """The marks on their own, centred."""
+    marks = {"¨": (dieresis, LOW), "¯": (macron, LOW), "´": (acute, LOW), "¸": (lone_cedilla, 0)}
+    return {sign: (units, "", (mark, units * U / 2, y)) for sign, (mark, y) in marks.items()}
+
+
 SPECIAL = {  # units, bases, marks as (drawing, x, y)
     "ď": (5, "d", (side_caron, 622, 592)),
     "ľ": (3, "l", (side_caron, 278, 592)),
@@ -287,6 +300,7 @@ SPECIAL = {  # units, bases, marks as (drawing, x, y)
     "Ĳ": (7, "IJ"),
     "ĳ": (4, "ij"),
     "ŉ": (6, "’n"),
+    **lone_marks(3),
 }
 SPECIAL["Ð"] = SPECIAL["Đ"]
 COMMA = "ĢĶķĻļŅņŖŗȘșȚț"  # Unicode calls some of these cedillas, but they are drawn with a comma

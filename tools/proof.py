@@ -102,7 +102,8 @@ def interface():
 CAPS = ("ABCDEFGHIJKLM", "NOPQRSTUVWXYZ")
 LOWER = ("abcdefghijklmnopq", "rstuvwxyz0123456789")
 MARKS = (".,:;!?'\"()[]{}/\\|-_", "+=<>*#$%&@^~`\u2013\u2014\u2018\u2019\u201c\u201d\u00b7\u2022")
-SYMBOLS = ("€£¥¢©®™§¶°×÷±\u2212≤≥≠…", "‹›«»¡¿←→↑↓↔↕↖↗↘↙✓✕")  # ✗ is the same drawing as ✕
+# ✗ is the same drawing as ✕
+SYMBOLS = ("€£¥¢©®™§¶°×÷±\u2212≤≥≠…", "‹›«»¡¿←→↑↓↔↕↖↗↘↙✓✕", "¤¦¨¯´¸¬ªº°µ¹²³¼½¾")
 
 ACCENTS = (
     "àáâãäåæçèéêëìíîïðñòóôõöøùúûüý",
@@ -153,7 +154,7 @@ if __name__ == "__main__":
         sheet("accents", [(s, 100, t) for s in STYLES for t in ACCENTS], width=1950)
         sheet("accented-capitals", [(s, 100, t) for s in STYLES for t in ACCENTED_CAPS], width=1850)
         sheet("accented-words", [(s, 64, t) for s in STYLES for t in WORDS], width=2150)
-        sheet("fixed", [(s, 100, t) for s in STYLES for t in FIXED], width=1750, family="PisarFixed")
+        sheet("fixed", [(s, 100, t) for s in STYLES for t in (*FIXED, SYMBOLS[2])], width=1750, family="PisarFixed")
         rows = [(s, 76, t) for s, t in CODE]
         sheet("fixed-sample", rows, width=2260, pad=120, family="PisarFixed", paper=PAPER, ink=INK)
         text = "Save Changes  Quick Export  Il1 O0 B8 S5 rn m  57 of 75"

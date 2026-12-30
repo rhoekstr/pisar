@@ -5,7 +5,7 @@
 | Owner | Robert Hoekstra, Awry Labs |
 | Status | Draft 0.2: two working families in four styles each, not ready for a 1.0 release |
 | Date | December 30, 2026 |
-| Next milestone | M2, the last Latin-1 signs |
+| Next milestone | M3, platform checks |
 
 Pisar is a Slavic word for "scribe", pronounced PEE-sar. The working name was "Awry Gothic" (see [D1](#9-open-decisions)).
 
@@ -84,11 +84,11 @@ This is Pisar's grid. In Pisar Fixed, every character is 4 units wide.
 
 | Units | Characters |
 |---|---|
-| 2 | space `!` `'` `,` `.` `:` `;` `i` `j` `l` `\|` `·` `‘` `’` `‹` `›` `¡` |
-| 3 | `"` `(` `)` `-` `/` `I` `[` `\` `]` `grave` `f` `r` `t` `{` `}` `“` `”` `•` `°` |
-| 4 | `#` `$` `*` `+` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `<` `=` `>` `?` `E` `F` `J` `L` `P` `S` `T` `Z` `^` `_` `a` `b` `c` `d` `e` `g` `h` `k` `n` `o` `p` `q` `s` `u` `v` `x` `y` `z` `~` `–` `€` `£` `¥` `¢` `×` `÷` `±` `−` `≤` `≥` `≠` `§` `«` `»` `¿` `↑` `↓` `↕` `↖` `↗` `↘` `↙` |
+| 2 | space `!` `'` `,` `.` `:` `;` `i` `j` `l` `\|` `¦` `·` `‘` `’` `‹` `›` `¡` |
+| 3 | `"` `(` `)` `-` `/` `I` `[` `\` `]` `grave` `f` `r` `t` `{` `}` `“` `”` `•` `°` `¹` `²` `³` `ª` `º` `¨` `¯` `´` `¸` |
+| 4 | `#` `$` `*` `+` `0` `1` `2` `3` `4` `5` `6` `7` `8` `9` `<` `=` `>` `?` `E` `F` `J` `L` `P` `S` `T` `Z` `^` `_` `a` `b` `c` `d` `e` `g` `h` `k` `n` `o` `p` `q` `s` `u` `v` `x` `y` `z` `~` `–` `€` `£` `¥` `¢` `¤` `×` `÷` `±` `−` `¬` `≤` `≥` `≠` `µ` `§` `«` `»` `¿` `↑` `↓` `↕` `↖` `↗` `↘` `↙` |
 | 5 | `&` `A` `B` `C` `D` `G` `H` `K` `N` `O` `Q` `R` `U` `V` `X` `Y` `¶` `✓` `✕` `✗` |
-| 6 | `%` `@` `M` `W` `m` `w` `—` `…` `©` `®` `™` `←` `→` `↔` |
+| 6 | `%` `@` `M` `W` `m` `w` `—` `…` `©` `®` `™` `←` `→` `↔` `¼` `½` `¾` |
 
 An accented letter is as wide as its plain letter, except `ď`, `ľ` and `ŀ`. The extra letters and low quotes are:
 
@@ -126,14 +126,14 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R1 | Widths are whole grid units and identical across styles | P0 | Done | Tests pass |
 | R2 | Styles link as one family, and bold and italic are never faked | P0 | Tables done, apps untested | Each platform in R9 picks the right file |
 | R3 | Underline and strikethrough are clear in every style | P0 | Checked in Chrome | Checked on each platform in R9 |
-| R5 | Lookalike pairs meet the M1 targets | P0 | Done | See [M1](#8-roadmap) |
+| R5 | Lookalike pairs meet the M1 targets | P0 | Met except `B8`, 0.1 over (K22) | See [M1](#8-roadmap) |
 | R6 | No seams, specks or missing parts | P0 | Ongoing | Proof sheets reviewed by eye at 400 px |
 | R7 | Western and Central European accents | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
 | R8 | Common interface symbols | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
 | R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux only | Screenshots at 12, 14, 17 and 22 px approved |
 | R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Not tested | No clipping or collisions |
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
-| R12 | Web files stay small | P1 | Done, 14 to 17 KB each | Under 40 KB per style after M2 |
+| R12 | Web files stay small | P1 | Done, 14 to 18 KB each | Under 40 KB per style after M2 |
 | R13 | Pisar Fixed, the fixed-width family | P1 | Drawn in all four styles, approved 2026-12-30 | See [M5](#8-roadmap) |
 | R15 | Font playground | P1 | Built, approved 2026-12-29 | See [Playground](#playground) |
 | R14 | Variable font | P2 | Not started | Outlines don't match point for point today, so it needs a drawing plan first |
@@ -147,6 +147,7 @@ sources/
   glyphs.py       lowercase, figures, punctuation; assembles the full set
   accents.py      accent marks, accented letters, æ œ ß ð þ and similar
   symbols.py      money, legal marks, math, arrows, check and cross
+  small.py        superscripts, ordinals, fractions and the micro sign
   caps.py         capitals
   fixed.py        Pisar Fixed: shares, narrows or redraws the letters above
   styles.py       derives bold and italic
@@ -160,7 +161,7 @@ reference/        comparison fonts, with their licenses
 
 - **Python is the source of truth.** `fonts/`, `svg/`, `tester/index.html` and `playground/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
 - **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
-- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 %` (`BOLD` in `glyphs.py`) and `© ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`). Those have their own bold drawings, so change both. Pisar Fixed has more of them, in `BOLD_REDRAWN` in `fixed.py`. A change to a letter it shares with Pisar changes both families. Accent marks set their regular and bold weights together in `accents.py`. Always check bold, where small gaps close up first.
+- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 8 %` (`BOLD` in `glyphs.py`), `¤ © ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`) and `¹ ² ³ ª º ¼ ½ ¾` (`signs` in `small.py`). Those have their own bold drawings, so change both. Pisar Fixed has more bold drawings of its own, in `BOLD_REDRAWN` in `fixed.py`. The signs in `small.py` are made from full-size characters, so a change to `1 2 3 a o u` changes them too. The `4` in `¼ ¾` is drawn separately there, as `OPEN_FOUR`. A change to a letter it shares with Pisar changes both families. Accent marks set their regular and bold weights together in `accents.py`. Always check bold, where small gaps close up first.
 
 ## 7. Known issues
 
@@ -180,7 +181,8 @@ Similarity scores come from `tools/similarity.py`, and the table is for Pisar. 1
 - **K15. Bold `g` has a small flat corner inside its lower bowl.** It shows only at large sizes.
 - **K16. `+` and `×` are nearly identical under blur,** at 99.3 against 98.5 for Franklin and 98.2 for Atkinson. Shrinking `×` barely helps, because both are crosses of the same weight. `÷` scores 98.8 against `+`, between Franklin at 98.6 and Atkinson at 99.8.
 - **K17. Small unevenness in the symbols.** One stroke of `✕` is thicker than the other (112 and 92 units), which shows most in italic. The diagonal arrows sit 15 units off centre. In bold, vertical arrows are slightly thicker than horizontal ones (127 and 114 units). None of this shows at interface sizes.
-- **K19. `0` and `8` are close under blur,** at 99.2 in Pisar Fixed and 98.7 in Pisar, against 95.2 for Franklin and 97.1 for Atkinson. The lookalike tool doesn't track this pair yet.
+- **K19. `0` and `8` are close under blur,** at 99.2 in both families, against 95.2 for Franklin and 97.1 for Atkinson. The lookalike tool doesn't track this pair yet.
+- **K22. `B` and `8` just miss their target,** at 95.1 against 95. The more open `8` cost 1.0 point. Robert chose it on 2026-12-30 because the old top was narrow, most of all in bold.
 - **K20. Bold capitals with slanted feet can touch in Pisar Fixed,** such as `KX`, `XX` and `AA`. In regular they stay apart.
 - **K21. `Q` sits slightly low in both families.** Its top is 20 units below `O`.
 
@@ -188,7 +190,7 @@ Similarity scores come from `tools/similarity.py`, and the table is for Pisar. 1
 
 ### M1. Legibility fixes
 
-**Done.** Robert approved these shapes on 2026-12-27. The calmer letters, drawn and approved on 2026-12-29, replaced them and still meet every target.
+**Done.** Robert approved these shapes on 2026-12-27. The calmer letters, drawn and approved on 2026-12-29, replaced them and still met every target. The more open `8` of 2026-12-30 puts `B8` just over its own (K22).
 
 | Pair | Before | After | Target |
 |---|---|---|---|
@@ -198,18 +200,20 @@ Similarity scores come from `tools/similarity.py`, and the table is for Pisar. 1
 | `O0` | 95.1 | 92.8 | 93 |
 | `B8` | 96.4 | 94.9 | 95 |
 
-The "After" scores are from 2026-12-27, for Regular. Bold has no targets of its own. It now meets all but `ao` (97.5).
+The "After" scores are from 2026-12-27, for Regular. Bold has no targets of its own. It now meets all but `ao` (97.5) and `B8` (96.4).
 
 None of the other 16 tracked pairs rose more than 0.3. Across all letters and figures, 240 pairs dropped by more than 0.3 and 111 rose, most of them pairs that were never close. The one that matters is `t1` (K14). Tight bold marks and rough joins were fixed, and `M` and `N` were lightened, though K8 remains in part.
 
 ### M2. Character set
+
+**Done.** Everything below is drawn and approved.
 
 - **Symbols first:** `… € £ ¥ ¢ © ® ™ ° × ÷ ± − ≤ ≥ ≠ § ¶ « » ‹ › ¡ ¿`, arrows, check and cross. Drawn on 2026-12-27 and approved by Robert on 2026-12-29. Money is as wide as a figure, `…` is exactly three periods, and arrows stay upright in italic so they still point the right way. `✕` and `✗` share one drawing.
 - **Accents:** Latin-1, Latin Extended-A and the Romanian `Ș ș Ț ț`. Drawn and approved on 2026-12-29. Each mark is drawn once in `accents.py` and placed on the finished letter, so one change updates every form.
 - **Line box:** unchanged at 950 / −250. Every accent fits. Stacked accents, as in Vietnamese, would not, and they are outside this set.
 - `Ģ Ķ ķ Ļ ļ Ņ ņ Ŗ ŗ Ș ș Ț ț` have a comma below, and `ģ` has one above. `Ç ç Ş ş Ţ ţ` have a cedilla.
 - The mark beside `ď ľ Ľ ť` is slimmer than an apostrophe and leans, so `ď` doesn't read as `d'`. FontBakery can't measure it and asks for a check by eye (`decomposed-outline`), which is expected.
-- **Still to do:** the Latin-1 signs `¤ ¦ ¨ ª ¬ ¯ ² ³ ´ µ ¸ ¹ º ¼ ½ ¾`.
+- **Last Latin-1 signs:** `¤ ¦ ¨ ª ¬ ¯ ² ³ ´ µ ¸ ¹ º ¼ ½ ¾`. Drawn and approved on 2026-12-30. `ª º` are underlined, so `º` can't be taken for `°`, and `µ` has a long left leg to set it apart from `u`. In Pisar Fixed, `¼ ½ ¾` are cramped at small sizes.
 
 ### M3. Platform checks
 
@@ -259,7 +263,7 @@ These are Robert's. Don't settle them by default. D1, D2 and D3 are decided and 
 | D1 | Final name | **Decided 2026-12-27: Pisar**, a Slavic word for "scribe". No existing font of that name was found in a font-name database or a web search |
 | D2 | Keep the thorn on capital stems? | **Decided 2026-12-29: no.** Robert chose plain capitals |
 | D3 | License | **Decided 2026-12-27: SIL Open Font License 1.1.** Anyone can use, embed and modify the font, but not sell it on its own. The text is in `OFL.txt` |
-| D4 | Will letters be edited in a drawing app? | Stay with Python source for now. If Robert wants to edit by hand, add an SVG import step before M2 |
+| D4 | Will letters be edited in a drawing app? | Stay with Python source for now. If Robert wants to edit by hand, an SVG import step has to be added first |
 | D5 | Is a small-size version worth the extra files? | Decide after M3 screenshots |
 
 ## 10. Validation plan

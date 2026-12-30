@@ -3,8 +3,10 @@
 ## Unreleased
 
 - **Calmer letters.** Pen flags, diamond dots, thorns and kicked feet are gone. `d p q þ` have flat feet, `6 9` have open tails, `5` has a wide flat top, `c` is more open, and dots are square.
-- **One set of capitals.** The Old English capitals are removed, along with the `calt` and `ss01` features that swapped them. The characters are the same, with 338 drawings per style instead of 459.
+- **One set of capitals.** The Old English capitals are removed, along with the `calt` and `ss01` features that swapped them. The characters are the same, and there are far fewer drawings per style.
 - **Pisar Fixed,** a fixed-width family with the same characters in the same four styles, for code and tables. It is on the specimen page and in the playground.
+- **The last Latin-1 signs:** `¤ ¦ ¨ ª ¬ ¯ ² ³ ´ µ ¸ ¹ º ¼ ½ ¾`, in both families. Each style now has 354 drawings.
+- **A more open `8` in Pisar,** because the old top was narrow, most of all in bold. This gave back some of the gain against `B`: 95.1, against 94.1 before this change and 96.4 in 0.2. It is also closer to `0`, at 99.2.
 - **Letters easier to tell apart.** `e` is more open, `Q` has a longer tail, tall letters rise further above the capitals, the dots of `i j` sit higher, and `I` has wider bars.
 - The specimen page in `tester/` uses the off-white colors too.
 - `&` no longer runs into the letter after it, and bold `. , : ;` sit on the baseline.
@@ -18,7 +20,7 @@
 - **A small book of letters** replaces the playground's history lessons: six spreads with real pages, from Gutenberg to a 1929 reading machine.
 - Contributor guide added in `CONTRIBUTING.md`.
 - The README's pictures show the current letters on off-white, and `tools/proof.py` now draws them.
-- `1 0 8 B a` redrawn to lower their lookalike scores. All five M1 targets are met in Regular. `t` and `1` became more alike.
+- `1 0 8 B a` redrawn to lower their lookalike scores. All five M1 targets were met in Regular. The more open `8` now puts `B8` 0.1 over its target. `t` and `1` became more alike.
 - Smoother joins in `r y m g @ V W K Y`. Lighter `M` and `N`.
 - More room in bold around the dots of `i j ! ?`, the dot in `0`, double quotes and `%`.
 

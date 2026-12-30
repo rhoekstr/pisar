@@ -93,6 +93,12 @@ def trademark(x, v, h):
     return join(t, outline(*left, *right, (x + top, CAP)))
 
 
+def currency(v, h, w):
+    """v, h: thickness of the ring. w: of its four arms."""
+    arms = [strut(300 + x * 116, 360 + y * 116, 300 + x * 208, 360 + y * 208, w) for x in (-1, 1) for y in (-1, 1)]
+    return join(oval(300, 360, 176, 180, v=v, h=h), *arms)
+
+
 chevron = lambda x: poly((x, 270), (x + 116, 80), (x + 214, 80), (x + 98, 270), (x + 214, 460), (x + 116, 460))
 section = stroke(
     [
@@ -108,6 +114,9 @@ section = stroke(
 cross = (5, join(strut(150, 585, 600, 135, 112), strut(150, 135, 600, 585, 92)))
 
 SYMBOLS = {
+    "¤": (4, currency(90, 82, 84)),
+    "¬": (4, join(rect(66, 380, 534, 472), rect(438, 190, 534, 472))),
+    "¦": (2, join(rect(100, -200, 200, 220), rect(100, 380, 200, 800))),
     "€": (
         4,
         join(
@@ -173,6 +182,7 @@ SYMBOLS = {
 }
 
 SYMBOLS_BOLD = {
+    "¤": currency(70, 66, 66),
     "©": badge("C", 0.52, 56, 52),
     "®": badge("R", 0.46, 56, 52),
     "™": trademark(432, 48, 52),

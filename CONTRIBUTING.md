@@ -50,7 +50,7 @@ On Windows, use `python` instead of `python3`, and activate with `.venv\Scripts\
 ## Changing a letter
 
 1. Run `python tools/proof.py "Your letters"` and keep copies of the two pictures it makes as the "before". The next run overwrites them, and git ignores them.
-2. Edit the letter in `sources/`. For a shape that must read as one piece, use `outline()` with a single contour instead of joining parts. `0 % © ® ™ °` have their own bold drawings, so change those too. Pisar Fixed redraws some letters in `sources/fixed.py` and takes the rest from Pisar, so check both families. Its own bold drawings are in `BOLD_REDRAWN` there.
+2. Edit the letter in `sources/`. For a shape that must read as one piece, use `outline()` with a single contour instead of joining parts. `0 8 % ¤ © ® ™ °` and `¹ ² ³ ª º ¼ ½ ¾` (in `sources/small.py`) have their own bold drawings, so change those too. Pisar Fixed redraws some letters in `sources/fixed.py` and takes the rest from Pisar, so check both families. Its own bold drawings are in `BOLD_REDRAWN` there.
 3. Build the fonts, then the pages, then run the tests. Two of them can fail because of your change:
    - **Snapshot:** a letter's width, edges or number of outlines changed. This is expected. It doesn't notice smaller changes, so a pass doesn't mean nothing moved.
    - **Lookalikes:** two letters became more alike. Try to redraw before accepting it.

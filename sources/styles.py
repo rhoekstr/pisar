@@ -17,14 +17,22 @@ def remap(p, f):
     return q
 
 
-def embolden(p, ch):
-    """Grow the outline, then pull the outer edges back so widths and heights stay put."""
-    k = DX / DY
+def grow(p, dx, dy):
+    """Push every edge out by dx sideways and dy up or down."""
+    assert dx >= 0, "can only thicken: the stroker ignores a negative width"
+    if not dx:
+        return p
+    k = dx / dy
     big = remap(p, lambda x, y: (x, y * k))
     line = pathops.Path(big)
-    line.stroke(2 * DX, pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 3)
+    line.stroke(2 * dx, pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 3)
     line.convertConicsToQuads(0.1)
-    q = remap(join(big, line), lambda x, y: (x, y / k))
+    return remap(join(big, line), lambda x, y: (x, y / k))
+
+
+def embolden(p, ch):
+    """Grow the outline, then pull the outer edges back so widths and heights stay put."""
+    q = grow(p, DX, DY)
     x0, y0, x1, y1 = q.bounds
     # pull the outer edges back in so side spacing survives
     ext = x1 - x0

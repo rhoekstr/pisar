@@ -11,6 +11,7 @@ from accents import (
     TOP,
     acute,
     dot_beside,
+    lone_marks,
     move,
     recipes,
     side_caron,
@@ -18,9 +19,10 @@ from accents import (
     through,
 )
 from caps import CB, CT, cs, cst
-from glyphs import BOLD, G
+from glyphs import BOLD, G, eight
 from metrics import ASC, CAP, U, XH
 from pen import NIB, SLAB, B, T, cut, diag, disc, half, join, oval, poly, rect, square, stem, stroke
+from small import fractions
 from styles import remap
 from symbols import badge, pointing, strut, trademark
 
@@ -78,12 +80,6 @@ def capital_o(cy=360, ry=372):
 def zero(v, h, rx, ry):
     """Slightly thin at top and bottom, to keep it apart from O and 8. rx, ry: half the width and height of the dot."""
     return join(oval(300, 360, 200, 372, v=v, h=h), disc(300, 360, rx, ry))
-
-
-def eight(rx, foot, v, h, bar):
-    """An open top, smaller than the foot. rx, foot: half their widths. bar: the stroke between them."""
-    top = 388 + 2 * h - bar  # of the foot, so the two bowls share the bar
-    return join(oval(300, 556, rx, 176, v=v, h=h), oval(300, top / 2 - 6, foot, top / 2 + 6, v=v + 10, h=h + 8))
 
 
 def percent(rx, v, h, slash):
@@ -275,6 +271,7 @@ REDRAWN = {
     "ŉ": n_apostrophe(206, 106, 0.9, -222),
     "Ĳ": capital_ij(100),
     "ĳ": join(G["i"][1], move(G["j"][1], 300)),
+    **fractions(G, W, 0.42, 0.47, 8, 60),
 }
 
 BOLD_REDRAWN = {
@@ -296,6 +293,7 @@ BOLD_REDRAWN = {
     "©": badge("C", 0.4, 42, 42, 300, 290),
     "®": badge("R", 0.36, 42, 42, 300, 290),
     "™": narrowed(trademark(456, 60, 44), 0.68),
+    **fractions(G, W, 0.42, 0.47, 0, 32),
 }
 
 # --- where marks sit on the redrawn letters
@@ -306,6 +304,7 @@ FIXED_OGONEK = OGONEK | dict(A=516, I=330, U=330, i=300)
 FIXED_SPECIAL = {
     key: (4, *rest) for key, (_, *rest) in SPECIAL.items() if key not in ("Ĳ", "ĳ", "ŉ")  # drawn whole above
 } | {
+    **lone_marks(4),
     "ď": (4, "ď", (side_caron, 510, 592)),
     "ľ": (4, "l", (side_caron, 440, 592)),
     "ĺ": (4, "ĺ", (acute, 300, 788)),

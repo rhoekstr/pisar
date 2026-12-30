@@ -37,6 +37,7 @@ from pen import (
     stem,
     stroke,
 )
+from small import signs
 from symbols import SYMBOLS, SYMBOLS_BOLD, marks
 
 G = {}
@@ -259,7 +260,15 @@ g(
         (54, 620),
     ),
 )
-g("8", 4, oval(300, 560, 196, 172, v=112, h=90), oval(300, 218, 250, 230, v=118, h=94))
+
+
+def eight(rx, foot, v, h, bar):
+    """An open top, smaller than the foot. rx, foot: half their widths. bar: the stroke between them."""
+    top = 388 + 2 * h - bar  # of the foot, so the two bowls share the bar
+    return join(oval(300, 556, rx, 176, v=v, h=h), oval(300, top / 2 - 6, foot, top / 2 + 6, v=v + 10, h=h + 8))
+
+
+g("8", 4, eight(208, 250, 104, 82, 104))
 
 # --- punctuation
 HIGH_DOT = XH - 152  # foot of the upper dot in : and ;
@@ -382,14 +391,16 @@ G["\u2022"] = (450, disc(225, 300, 140, 140))
 # --- drawn separately for bold, where simply growing the outline would close a gap
 BOLD = {
     "0": zero(37, 69),
+    "8": eight(212, 252, 100, 76, 96),
     "%": join(oval(210, 540, 168, 180, v=88, h=74), oval(690, 180, 168, 180, v=88, h=74), diag(268, 0, 632, CAP, 84)),
 }
 
 # --- interface symbols
 g("…", 6)  # width only: build.py sets it as three periods
-for _c, (_units, _path) in {**SYMBOLS, **marks(G)}.items():
+SMALL, SMALL_BOLD = signs(G)
+for _c, (_units, _path) in {**SYMBOLS, **marks(G), **SMALL}.items():
     G[_c] = (_units * U, _path)
-BOLD.update(SYMBOLS_BOLD)
+BOLD.update(SYMBOLS_BOLD | SMALL_BOLD)
 
 # --- low quotes, then the accented letters
 G["‚"], G["„"] = (300, move(G["’"][1], 0, -612)), (450, move(G["”"][1], 0, -612))
