@@ -9,7 +9,7 @@ Pisar is an original typeface for interfaces, with a Franklin Gothic build, plai
 - **Try it:** open `tester/index.html` in a browser.
 - **Compare it:** the [font playground](https://pisar.awrylabs.com/) puts Pisar beside other fonts, blurs them, shows what a computer reads and has short lessons about type. To run your own copy, open `playground/index.html`. Its reading test needs a web server: run `python3 -m http.server` in this folder (`python` on Windows), then open `http://localhost:8000/playground/`.
 - **Install it:** the files are in `fonts/ttf`. Web versions are in `fonts/webfonts`.
-- **Change it:** start with `CLAUDE.md` for commands and `docs/PRD.md` for the design.
+- **Change it:** [CONTRIBUTING.md](CONTRIBUTING.md) has the commands and rules, and the [design document](docs/PRD.md) has the reasons.
 
 `reference/` holds Libre Franklin and Atkinson Hyperlegible Next, used only for comparison. Both are under the SIL Open Font License, included beside each file.
 
