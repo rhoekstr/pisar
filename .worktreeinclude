@@ -1,0 +1,3 @@
+# ignored files that Claude Code copies into new worktrees
+CLAUDE.md
+*.local.md
