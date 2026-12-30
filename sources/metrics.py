@@ -9,7 +9,7 @@ RELEASED = "2026-12-26"  # fixed font timestamp, so builds are reproducible
 
 UPM = 1000
 U = 150  # one grid unit; m = 6, n = 4, f r t = 3, i l = 2
-XH, CAP, ASC, DESC = 540, 720, 770, -215
+XH, CAP, ASC, DESC = 540, 720, 820, -215
 OV = 12  # overshoot of round letters
 LINE_TOP, LINE_BOTTOM = 950, -250  # line box used by hhea, OS/2 typo and win metrics
 ITALIC_ANGLE = 10

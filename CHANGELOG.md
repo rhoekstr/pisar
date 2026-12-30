@@ -4,7 +4,8 @@
 
 - **Calmer letters.** Pen flags, diamond dots, thorns and kicked feet are gone. `d p q þ` have flat feet, `6 9` have open tails, `5` has a wide flat top, `c` is more open, and dots are square.
 - **One set of capitals.** The Old English capitals are removed, along with the `calt` and `ss01` features that swapped them. The characters are the same, with 338 drawings per style instead of 459.
-- No width, line height or spacing changed. The average lookalike score fell from 94.8 to 94.0, but `i j` and `n u` each rose by 0.8.
+- **Letters easier to tell apart.** `e` is more open, `Q` has a longer tail, tall letters rise further above the capitals, the dots of `i j` sit higher, and `I` has wider bars.
+- No width, line height or spacing changed. The average lookalike score fell from 94.8 to 93.7, but `i j` rose by 0.7 and `n u` by 0.8.
 - Accented letters added for Western and Central European languages (Latin-1, Latin Extended-A and the Romanian `Ș ș Ț ț`), plus the low quotes `‚ „`. The line height did not change.
 - Interface symbols added: `… € £ ¥ ¢ © ® ™ ° × ÷ ± − ≤ ≥ ≠ § ¶ « » ‹ › ¡ ¿`, ten arrows, check and cross.
 - Font playground added: a typewriter-themed page for comparing fonts side by side, with blur, lookalike scores, a computer reading test and 15 short lessons. The test uses our own copy of Tesseract.js in `playground/tesseract/`, so the page contacts no other site.

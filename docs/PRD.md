@@ -68,7 +68,7 @@ All values are font units, 1000 per em. The source of truth is `sources/metrics.
 | Metric | Value |
 |---|---|
 | Grid unit | 150 |
-| x-height / cap height / ascender / descender | 540 / 720 / 770 / −215 |
+| x-height / cap height / ascender / descender | 540 / 720 / 820 / −215 |
 | Overshoot of round letters | 12 |
 | Line box | 950 / −250 |
 | Lowercase stem, regular / bold | 116 / 150 (21% / 28% of x-height) |
@@ -165,13 +165,13 @@ Similarity scores come from `tools/similarity.py`. 100 means identical under blu
 | ID | Issue | Pisar | Franklin | Atkinson |
 |---|---|---|---|---|
 | K6 | `S` and `5` too alike, as in every font tested | 98.0 | 99.2 | 99.3 |
-| K18 | `i` and `j` became more alike with square stems | 91.0 | 91.4 | 88.6 |
-| | Average of 21 pairs | 94.0 | 95.5 | 94.8 |
+| K18 | `i` and `j` became more alike with square stems | 90.9 | 91.4 | 88.6 |
+| | Average of 21 pairs | 93.7 | 95.5 | 94.8 |
 
 - **K8. Uneven color.** `M` and `N` are lighter since M1 but still look a little darker than their neighbors, most of all in bold. `K` was listed too, but its ink is close to the average for capitals.
 - **K10. Loose pairs.** Without kerning, "AV", "To" and "LT" show gaps. Any fix must move in whole units or be opt-in.
 - **K11. No hinting.** The font asks for smooth, unhinted rendering. Systems that auto-hint can round letter widths at small sizes and break the equal-width promise, so check Windows, Linux and Android in M3.
-- **K12. `I` and `l` are the most alike pair,** at 98.7 against 100.0 for Franklin and 98.4 for Atkinson. No target is set yet.
+- **K12. `I` and `l` are still close,** at 97.6 against 100.0 for Franklin and 98.4 for Atkinson. No target is set yet.
 - **K14. `t` and `1` became more alike in M1,** from 96.8 to 98.0, because of the larger flag on `1`. Franklin scores 95.9 and Atkinson 96.7. The lookalike tool doesn't track this pair yet. **Accepted by Robert on 2026-12-27:** he compared three higher flags and prefers the current `1`, so don't redraw it for this.
 - **K15. Bold `g` has a small flat corner inside its lower bowl.** It shows only at large sizes.
 - **K16. `+` and `×` are nearly identical under blur,** at 99.3 against 98.5 for Franklin and 98.2 for Atkinson. Shrinking `×` barely helps, because both are crosses of the same weight. `÷` scores 98.8 against `+`, between Franklin at 98.6 and Atkinson at 99.8.

@@ -146,11 +146,19 @@ def dot_beside(b):
 
 # --- letters drawn from scratch
 small_e = lambda: join(
-    stroke([(806, 236, 90), (634, T, 180), (450, 270, -90), (640, B, 0), (808, 140, 58)]), rect(450, 236, 846, 316)
+    stroke([(806, 236, 90), (634, T, 180), (450, 270, -90), (640, B, 0), (784, 88, 36)], cut1=100),
+    rect(450, 236, 846, 316),
 )
 tail = lambda x, w=None: stroke(
     [(x, 200, -90, w), (x, -50, -90, w), (x - 108, -168, 180), (x - 162, -156, 165)], cut1=90
 )
+
+
+def small_l(top=ASC):
+    return join(
+        stroke([(124, top, -90), (124, 150, -90), (226, B + 2, 0), (288, 50, 14)], cut1=90),
+        rect(6, top - SLAB, 124, top),
+    )
 
 
 def e_arms():
@@ -167,6 +175,7 @@ def left_of_o():
 
 
 LETTERS = {
+    "ĺ": (2, join(small_l(756), move(acute(False), 134, 788))),  # shorter than l, so the accent fits the line
     "ı": (2, join(rect(98, 0, 214, XH), rect(32, XH - SLAB, 156, XH))),
     "ȷ": (
         2,
@@ -256,13 +265,12 @@ ABOVE = {
     "\u030c": caron,
 }
 SPECIAL = {  # units, bases, marks as (drawing, x, y)
-    "ď": (5, "d", (side_caron, 622, 548)),
-    "ľ": (3, "l", (side_caron, 278, 548)),
+    "ď": (5, "d", (side_caron, 622, 592)),
+    "ľ": (3, "l", (side_caron, 278, 592)),
     "Ľ": (4, "L", (side_caron, 392, 498)),
     "ť": (3, "t", (side_caron, 372, 584)),
     "ģ": (4, "g", (comma_above, 276, LOW)),
     "ĥ": (4, "h", (circumflex, 370, LOW)),
-    "ĺ": (2, "l", (acute, 134, 798)),
     "Đ": (5, "D", (through(16, 362, 356, 362, 84, 100), 0, 0)),
     "đ": (4, "d", (through(296, 650, 580, 650, 76, 90), 0, 0)),
     "Ħ": (5, "H", (through(16, 552, 734, 552, 76, 88), 0, 0)),
@@ -288,7 +296,7 @@ def recipes(glyphs):
     found = dict(SPECIAL)
     for char in [chr(c) for c in range(0xC0, 0x180)] + list("ȘșȚț"):
         parts = unicodedata.normalize("NFD", char)
-        if char in found or len(parts) != 2:
+        if char in found or char in LETTERS or len(parts) != 2:
             continue
         base, accent = parts
         base = {"i": "ı", "j": "ȷ"}.get(base, base) if accent not in "\u0327\u0328" else base

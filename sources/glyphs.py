@@ -7,7 +7,7 @@ their own bold drawing. Change both when you change one of those.
 
 import math
 
-from accents import LETTERS, move, recipes
+from accents import LETTERS, move, recipes, small_l
 from caps import CAPITALS, CB, CT
 from metrics import ASC, CAP, DESC, U, XH
 from pen import (
@@ -59,7 +59,7 @@ g("d", 4, stem(SR - 20, 0, ASC), left_bowl(), rect(SR - 20, 0, 596, SLAB))
 g(
     "e",
     4,
-    stroke([(500, 236, 90), (306, T, 180), (98, 270, -90), (314, B, 0), (502, 140, 58)]),
+    stroke([(500, 236, 90), (306, T, 180), (98, 270, -90), (314, B, 0), (474, 88, 36)], cut1=100),
     rect(110, 236, 540, 316),
 )
 g(
@@ -88,8 +88,8 @@ g(
     poly((186, 84), (236, 84), (236, 48), (212, 48), (194, 38)),  # clean corner where the loop closes
 )
 g("h", 4, stem(SL, 0, ASC), arch(SL, SR))
-g("i", 2, LETTERS["ı"][1], square(156, 618, 126))
-g("j", 2, LETTERS["ȷ"][1], square(176, 618, 126))
+g("i", 2, LETTERS["ı"][1], square(156, 640, 126))
+g("j", 2, LETTERS["ȷ"][1], square(176, 640, 126))
 g(
     "k",
     4,
@@ -97,12 +97,7 @@ g(
     half(diag(47, 45, 486, XH, 136), (150, 0), (150, 900)),
     half(diag(482, 0, 210, 420, 148), (136, 145), (486, XH)),
 )
-g(
-    "l",
-    2,
-    stroke([(124, ASC, -90), (124, 150, -90), (226, B + 2, 0), (288, 50, 14)], cut1=90),
-    rect(6, ASC - SLAB, 124, ASC),
-)
+g("l", 2, small_l())
 g(
     "m",
     6,
