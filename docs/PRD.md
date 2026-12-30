@@ -229,6 +229,8 @@ Robert asked on 2026-12-29 for an interactive page for testing, comparing and le
 - **What a computer sees:** Tesseract.js 7.0.0, loaded only when someone presses a button, about 5 MB. Robert decided on 2026-12-29 to keep our own copy in `playground/tesseract/`, so visitors' browsers never contact another company. The test doesn't run on a page opened from disk, because browsers block it there. It is framed as a test of computers, never of people, and names some of the fonts Tesseract was trained on.
 - **Lessons:** every research claim links to its source. Check the paper before changing one.
 - **Theme:** the typewriter stays around the samples. The worn ribbon is an effect that starts off.
+- **Address:** pisar.awrylabs.com, chosen by Robert on 2026-12-29. `.github/workflows/publish.yml` runs the tests, then publishes `playground/` without the template whenever that folder changes on `main`. The awrylabs.com session owns the DNS record and the privacy page, which says what the page saves and contacts. If either changes here, tell that session.
+- **Pictures:** `tools/proof.py` draws `icon.png`. `share.png`, shown when someone shares a link, is a 1200 by 630 photograph of the page with its controls hidden. Replace it by hand if the page's look changes.
 - Add Pisar Fixed when its shapes are approved.
 
 ## 9. Open decisions

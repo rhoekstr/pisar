@@ -37,6 +37,19 @@ def sheet(name, rows, width=1700, pad=30, calt=True):
     print(f"docs/images/{name}.png")
 
 
+def icon(size=180):
+    """The playground's icon: a white Old English P on typewriter red."""
+    image = Image.new("RGB", (size * SCALE, size * SCALE), "#b5122a")
+    font = ImageFont.truetype(str(next((ROOT / "fonts/ttf").glob("*-Bold.ttf"))), int(size * SCALE * 1.02))
+    center = (size * SCALE // 2, size * SCALE // 2)
+    left, top, right, bottom = font.getbbox("P")
+    ImageDraw.Draw(image).text(
+        (center[0] - (left + right) / 2, center[1] - (top + bottom) / 2), "P", font=font, fill="white"
+    )
+    image.reduce(SCALE).save(ROOT / "playground/icon.png")
+    print("playground/icon.png")
+
+
 CAPS = ("ABCDEFGHIJKLM", "NOPQRSTUVWXYZ")
 LOWER = ("abcdefghijklmnopq", "rstuvwxyz0123456789")
 MARKS = (".,:;!?'\"()[]{}/\\|-_", "+=<>*#$%&@^~`\u2013\u2014\u2018\u2019\u201c\u201d\u00b7\u2022")
@@ -53,5 +66,6 @@ if __name__ == "__main__":
         sheet("lowercase-figures", [(s, 130, t) for s in STYLES for t in LOWER])
         sheet("punctuation", [(s, 110, t) for s in STYLES for t in MARKS])
         sheet("symbols", [(s, 110, t) for s in STYLES for t in SYMBOLS])
+        icon()
         text = "Save Changes  Quick Export  Il1 O0 B8 S5 rn m  57 of 75"
         sheet("text-sizes", [(s, size, text) for size in (44, 28, 18, 14) for s in STYLES], width=1500)
