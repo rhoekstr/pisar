@@ -33,7 +33,7 @@ On Windows, use `python` instead of `python3`, and activate with `.venv\Scripts\
 |---|---|
 | `python sources/build.py` | Builds `fonts/` and `svg/` |
 | `python tools/build_tester.py` | Builds `tester/index.html` and `playground/index.html` |
-| `python tools/proof.py` | Draws the proof sheets in `docs/images/` and the playground's icon |
+| `python tools/proof.py` | Draws the proof sheets and the README's picture in `docs/images/`, and the playground's icon |
 | `python tools/proof.py "Some text"` | Draws your own text in all four styles, in `docs/images/custom.png` |
 | `python -m pytest` | Runs the tests |
 | `python tools/similarity.py` | Scores how alike letters look, beside two other fonts |

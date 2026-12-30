@@ -4,7 +4,7 @@ Pisar is an original typeface for interfaces, with a Franklin Gothic build, plai
 
 **Status:** draft 0.2, Western and Central European letters and common symbols. Letter shapes will still change.
 
-![Sample](docs/images/interface-sample.png)
+![Pisar in a sample settings screen, one phrase in regular, bold, italic and bold italic, and lookalikes such as I l 1 and O 0](docs/images/interface-sample.png)
 
 - **Try it:** open `tester/index.html` in a browser.
 - **Compare it:** the [font playground](https://pisar.awrylabs.com/) puts Pisar beside other fonts, blurs them, shows what a computer reads and has short lessons about type. To run your own copy, open `playground/index.html`. Its reading test needs a web server: run `python3 -m http.server` in this folder (`python` on Windows), then open `http://localhost:8000/playground/`.

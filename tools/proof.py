@@ -1,6 +1,7 @@
-"""Render proof sheets to docs/images, and the playground's icon: python tools/proof.py ["Your own text"]
+"""Render proof sheets, the README's picture and the playground's icon: python tools/proof.py ["Your own text"]
 
-With text, writes docs/images/custom.png showing it in all four styles. Look at the pictures:
+Pictures go in docs/images, and the icon in playground/. With text, only writes
+docs/images/custom.png, showing it in all four styles. Look at the pictures:
 several past bugs (half a curly brace missing, specks under the ampersand) passed every number.
 """
 
@@ -13,8 +14,12 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/images"
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 
-
 SCALE = 4  # draw large, then shrink: Pillow's own hinting nudges letter widths at small sizes
+PAPER, CARD, INK, SOFT, RED, LINE = "#f3ede0", "#fffdf8", "#26211d", "#5c534a", "#9c3328", "#d8d5d0"
+
+
+def load(style, size):
+    return ImageFont.truetype(str(next((ROOT / "fonts/ttf").glob(f"*-{style}.ttf"))), size)
 
 
 def sheet(name, rows, width=1700, pad=30):
@@ -24,8 +29,7 @@ def sheet(name, rows, width=1700, pad=30):
     image = Image.new("L", (width, height), 255)
     draw, y = ImageDraw.Draw(image), pad
     for style, size, text in rows:
-        file = next((ROOT / "fonts/ttf").glob(f"*-{style}.ttf"))
-        font = ImageFont.truetype(str(file), size)
+        font = load(style, size)
         if font.getlength(text) + 2 * pad > width:
             print(f"warning: {name}: '{text[:20]}...' is cut off at the right edge")
         draw.text((pad, y), text, font=font, fill=0)
@@ -39,13 +43,58 @@ def sheet(name, rows, width=1700, pad=30):
 def icon():
     """The playground's icon: an ink-dark P on the page's off-white."""
     side = 180 * SCALE
-    image = Image.new("RGB", (side, side), "#f3ede0")
-    font = ImageFont.truetype(str(next((ROOT / "fonts/ttf").glob("*-Bold.ttf"))), int(side * 1.02))
+    image = Image.new("RGB", (side, side), PAPER)
+    font = load("Bold", int(side * 1.02))
     left, top, right, bottom = font.getbbox("P")
     xy = (side - left - right) / 2, (side - top - bottom) / 2
-    ImageDraw.Draw(image).text(xy, "P", font=font, fill="#26211d")
+    ImageDraw.Draw(image).text(xy, "P", font=font, fill=INK)
     image.reduce(SCALE).save(ROOT / "playground/icon.png")
     print("playground/icon.png")
+
+
+def interface():
+    """The README's picture: a sample screen like the one in tester/, and one phrase in all four styles."""
+    image = Image.new("RGB", (1130 * SCALE, 556 * SCALE), PAPER)
+    draw = ImageDraw.Draw(image)
+
+    def box(*corners, **colors):
+        draw.rectangle([n * SCALE for n in corners], width=2 * SCALE, **colors)
+
+    def text(x, y, words, size, style="Regular", fill=INK, anchor="ls", line=None):
+        """y is the baseline. line is the top of a rule through or under the words, in font units."""
+        font = load(style, size * SCALE)
+        draw.text((x * SCALE, y * SCALE), words, font=font, fill=fill, anchor=anchor)
+        if line is not None:
+            top = y - size * line / 1000
+            box(x, top, x + font.getlength(words) / SCALE, top + 1, fill=fill)
+
+    text(60, 78, "In an interface", 40)
+    box(60, 106, 586, 496, fill=CARD)
+    text(82, 146, "Export Settings", 22, "Bold")
+    rows = (
+        ("File format", "Regular", "Used for new exports", "Regular", None, "PDF"),
+        ("Include Drafts", "Bold", "Drafts stay private", "Italic", None, "On"),
+        ("Items selected", "Regular", "Review the list", "Regular", -96, "57 of 75"),
+        ("Storage used", "Regular", "120.00 GB", "Regular", 330, "111.75 GB"),
+    )
+    for y, (label, style, note, note_style, line, value) in zip(range(162, 418, 64), rows):
+        box(82, y, 564, y + 1, fill=LINE)
+        text(82, y + 29, label, 15, style)
+        text(82, y + 48, note, 13, note_style, SOFT, line=line)
+        text(564, y + 29, value, 15, fill=RED, anchor="rs")
+    text(152, 402, "200.00 GB plan", 13, fill=SOFT)
+    box(82, 430, 220, 474, fill=INK)
+    text(151, 457, "Save Changes", 15, "Bold", CARD, "ms")
+    box(230, 430, 314, 474, outline=INK)
+    text(272, 457, "Cancel", 15, "Bold", anchor="ms")
+
+    for y, style in zip(range(136, 340, 56), STYLES):
+        text(626, y, "Quiet Mode, Bright Nights", 34, style)
+    text(626, 340, "Every style takes the same space", 15, fill=SOFT)
+    text(626, 418, "PDF, FAQ, NASA, SAVE", 34)
+    text(626, 474, "Il1  O0  B8  S5  rn m  dbpq", 34)
+    image.reduce(SCALE // 2).save(OUT / "interface-sample.png")  # twice the size, for sharp screens
+    print("docs/images/interface-sample.png")
 
 
 CAPS = ("ABCDEFGHIJKLM", "NOPQRSTUVWXYZ")
@@ -83,6 +132,7 @@ if __name__ == "__main__":
         sheet("punctuation", [(s, 110, t) for s in STYLES for t in MARKS])
         sheet("symbols", [(s, 110, t) for s in STYLES for t in SYMBOLS])
         icon()
+        interface()
         sheet("accents", [(s, 100, t) for s in STYLES for t in ACCENTS], width=1950)
         sheet("accented-capitals", [(s, 100, t) for s in STYLES for t in ACCENTED_CAPS], width=1850)
         sheet("accented-words", [(s, 64, t) for s in STYLES for t in WORDS], width=2150)

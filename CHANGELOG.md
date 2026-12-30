@@ -14,6 +14,7 @@
 - The playground now looks like the [project page](https://awrylabs.com/pisar.html): heavy off-white paper and typewriter marks. Its header and footer follow the other awryLabs apps: the name, an awryLabs link, and links to the project page, privacy page and source.
 - You now type directly on the playground's sheets, and the separate text box is gone. Its controls take less room.
 - Contributor guide added in `CONTRIBUTING.md`.
+- The README's picture shows the current letters on off-white, and `tools/proof.py` now draws it.
 - `1 0 8 B a` redrawn to lower their lookalike scores. All five M1 targets are met in Regular. `t` and `1` became more alike.
 - Smoother joins in `r y m g @ V W K Y`. Lighter `M` and `N`.
 - More room in bold around the dots of `i j ! ?`, the dot in `0`, double quotes and `%`.
