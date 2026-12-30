@@ -38,13 +38,13 @@ def sheet(name, rows, width=1700, pad=30, calt=True):
 
 
 def icon():
-    """The playground's icon: a white Old English P on typewriter red."""
+    """The playground's icon: an ink-dark Old English P on the page's off-white."""
     side = 180 * SCALE
-    image = Image.new("RGB", (side, side), "#b5122a")
+    image = Image.new("RGB", (side, side), "#f3ede0")
     font = ImageFont.truetype(str(next((ROOT / "fonts/ttf").glob("*-Bold.ttf"))), int(side * 1.02))
     left, top, right, bottom = font.getbbox("P")
     xy = (side - left - right) / 2, (side - top - bottom) / 2
-    ImageDraw.Draw(image).text(xy, "P", font=font, fill="white")
+    ImageDraw.Draw(image).text(xy, "P", font=font, fill="#26211d")
     image.reduce(SCALE).save(ROOT / "playground/icon.png")
     print("playground/icon.png")
 
