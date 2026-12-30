@@ -26,7 +26,7 @@ body{margin:0;background:var(--bg) url(paper.webp);color:var(--ink);font:17px/1.
 .in{max-width:1140px;margin:auto}
 .band{padding:clamp(32px,4vw,60px) max(5vw,16px)}
 h2,h3{font-family:var(--typed);font-weight:700;line-height:1.1;margin:0 0 .4em}
-h1{font:400 clamp(44px,9vw,92px)/1 "Pisar",sans-serif;margin:0 0 .22em -.03em}h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:21px}
+h1{font:400 clamp(34px,9vw,92px)/1 "Pisar",sans-serif;margin:0 0 .22em -.03em}h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:21px}
 h2,.rule,.push::before{filter:url(#inky)}h2{text-shadow:.8px .4px color-mix(in srgb,var(--ink) 40%,transparent)}
 .rule{border-top:2px dashed;width:min(1140px,100% - 2*max(5vw,16px));margin:auto}
 p{max-width:66ch;margin:0 0 1em}a{color:var(--accent)}
@@ -47,14 +47,10 @@ button{font:inherit;cursor:pointer}
 .cols{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:24px}
 .name{font-weight:700;overflow-wrap:anywhere}
 
-/* header and footer, as on awrylabs.com */
-nav{display:flex;flex-wrap:wrap;gap:4px 12px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}nav a{text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
-footer{border-top:1px solid var(--line)}footer nav{gap:4px 22px;margin-top:18px;font-size:15px}footer nav a,footer nav span{color:var(--quiet);padding:4px 0}
-.site{align-items:center;padding-top:22px}
-header{padding-inline:max(5vw,16px)}.site a{color:var(--ink);padding:6px 0}
-.site .awry{font-style:italic;opacity:.85}.site>span[aria-hidden]{color:var(--quiet);opacity:.5}
-.site .links{display:flex;gap:20px;margin-left:auto;font-size:15px}.site .links a{color:var(--quiet)}
-.skip{position:absolute;left:16px;top:-80px;z-index:9;padding:10px 16px;border-radius:4px;background:var(--ink);color:var(--bg)}.skip:focus{top:16px}
+/* header and footer, as on the other awryLabs apps: the name, the maker's mark, three links */
+header{padding:26px max(5vw,16px) 0}header .in{display:flex;align-items:baseline;justify-content:space-between;gap:0 24px}
+.home{flex:none;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px 0;color:var(--ink);text-decoration:none}.home:hover{text-decoration:underline;text-underline-offset:4px}.home i{opacity:.85}
+footer{border-top:1px solid var(--line)}footer nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:14px}footer nav a{padding:6px 0}
 
 /* the typewriter: paper, roller, type basket, keys */
 .machine{padding:clamp(18px,2.4vw,32px) max(5vw,16px) clamp(32px,4vw,56px)}
@@ -129,11 +125,9 @@ input[type=range]{appearance:auto}
 @media (prefers-reduced-motion:reduce){#struck{display:none}}
 </style></head><body>
 
-<a class="skip" href="#top">Skip to the typewriter</a>
-<header><nav class="site in" aria-label="awryLabs"><a href="https://awrylabs.com/"><span class="awry">awry</span><b>Labs</b></a><span aria-hidden="true">/</span><a href="https://awrylabs.com/pisar.html">Pisar</a><span aria-hidden="true">/</span><b aria-current="page">Playground</b><span class="links"><a href="https://awrylabs.com/stories/">Stories</a><a href="https://awrylabs.com/about.html">About</a></span></nav></header>
+<header><div class="in"><h1>Pisar playground</h1><a class="home" href="https://awrylabs.com/" aria-label="awryLabs home page"><i>awry</i><b>Labs</b></a></div></header>
 <main>
 <section class="machine" id="top"><div class="in">
-<h1>Font playground</h1>
 <p>Type something and compare how fonts handle it. The keys and dials change every sheet at once.</p>
 <div class="paper" id="paper"><div class="cols" id="sheets"></div></div>
 <div class="roller"></div>
@@ -190,10 +184,9 @@ input[type=range]{appearance:auto}
 </main>
 
 <footer class="band"><div class="in">
-<p>Made by <a href="https://awrylabs.com/">awryLabs</a>. The font and this page are open source <a href="https://github.com/rhoekstr/pisar">on GitHub</a>. Read <a href="https://awrylabs.com/pisar.html">about Pisar</a> and the <a href="https://awrylabs.com/pisar/privacy/">privacy page</a>.</p>
+<nav aria-label="More about Pisar"><a href="https://awrylabs.com/pisar.html">About Pisar</a><a href="https://awrylabs.com/pisar/privacy/">Privacy</a><a href="https://github.com/rhoekstr/pisar">Source on GitHub</a></nav>
 <p>Pisar is a draft, version 0.2. It hasn't been tested with low-vision readers, so nothing here shows that it helps them.</p>
 <p class="note">Pisar, Libre Franklin and Atkinson Hyperlegible Next are included under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Libre Franklin is Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Atkinson Hyperlegible Next is Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Other fonts are used from your computer and aren't part of this page. Text recognition is by <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>, under the Apache License 2.0. The <a href="tesseract/LICENSES.txt">other licences</a> cover the libraries inside it.</p>
-<nav aria-label="Footer"><a href="https://awrylabs.com/">awryLabs</a><a href="https://awrylabs.com/stories/">Stories</a><a href="https://awrylabs.com/about.html">About</a><a href="https://awrylabs.com/me/">Robert Hoekstra</a><a href="https://awrylabs.com/pisar/privacy/">Pisar privacy</a><span>© 2026 awryLabs</span></nav>
 </div></footer>
 
 <script>

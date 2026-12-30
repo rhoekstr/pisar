@@ -232,7 +232,7 @@ Robert asked on 2026-12-29 for an interactive page for testing, comparing and le
 - **Lessons:** every research claim links to its source. Check the paper before changing one.
 - **Theme:** the typewriter stays around the samples. The page around it follows the project page, awrylabs.com/pisar.html: its colors, paper texture, inked section headings, header and footer, all copied in so nothing loads from another site. `paper.webp` is our own work, made by `scripts/generate-pisar-paper.py` in the awrylabs.com project. The page stays off-white in dark mode, as the project page does. The worn ribbon is an effect that starts off.
 - **Address:** pisar.awrylabs.com, chosen by Robert on 2026-12-29 and live since then. `.github/workflows/publish.yml` runs the tests on every push to `main`, then publishes `playground/` without the template. The awrylabs.com session owns the DNS record and the privacy page, which says what the page saves and contacts. If either changes here, tell that session.
-- **Pictures:** `tools/proof.py` draws `icon.png`. `share.png`, shown when someone shares a link, is a 1200 by 630 screenshot of the page with its header and controls hidden and the title changed to "Pisar font playground". Replace it by hand if the page's look changes.
+- **Pictures:** `tools/proof.py` draws `icon.png`. `share.png`, shown when someone shares a link, is a 1200 by 630 screenshot of the page with its awryLabs link and controls hidden and the title changed to "Pisar font playground". Replace it by hand if the page's look changes.
 - Add Pisar Fixed when its shapes are approved.
 
 ## 9. Open decisions
