@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pisar type tester</title>
-<meta name="description" content="A type specimen and font tester for Pisar, a draft interface sans serif with Old English capitals, diamond dots and letter widths on a six-unit grid. Type your own text, switch bold, italic, underline and strikethrough, turn the alignment grid on, and blur it beside Libre Franklin and Atkinson Hyperlegible Next. Red and white page with large lettering.">
+<meta name="description" content="A type specimen and font tester for Pisar, a draft interface sans serif with flat feet on a few letters, square dots and letter widths on a six-unit grid. Type your own text, switch bold, italic, underline and strikethrough, turn the alignment grid on, and blur it beside Libre Franklin and Atkinson Hyperlegible Next. Red and white page with large lettering.">
 <style>
 @font-face{font-family:"Pisar";font-weight:400;font-style:normal;src:url(data:font/woff2;base64,@@FR@@) format("woff2")}
 @font-face{font-family:"Pisar";font-weight:700;font-style:normal;src:url(data:font/woff2;base64,@@FB@@) format("woff2")}
@@ -35,7 +35,7 @@ label{display:block}:focus-visible{outline:3px solid var(--blue);outline-offset:
 Minimum
 Billing</textarea>
 <div class="ctl"><label>Size <output id="so">72</output> px<input type="range" id="size" min="16" max="200" value="72"></label>
-<div class="opts"><label class="chk"><input type="checkbox" id="sb"><b>Bold</b></label><label class="chk"><input type="checkbox" id="si"><i>Italic</i></label><label class="chk"><input type="checkbox" id="su"><u>Underline</u></label><label class="chk"><input type="checkbox" id="ss"><s>Strike</s></label><label class="chk"><input type="checkbox" id="pl">Plain capitals</label><label class="chk"><input type="checkbox" id="grid" checked>Alignment grid</label></div></div></div></section>
+<div class="opts"><label class="chk"><input type="checkbox" id="sb"><b>Bold</b></label><label class="chk"><input type="checkbox" id="si"><i>Italic</i></label><label class="chk"><input type="checkbox" id="su"><u>Underline</u></label><label class="chk"><input type="checkbox" id="ss"><s>Strike</s></label><label class="chk"><input type="checkbox" id="grid" checked>Alignment grid</label></div></div></div></section>
 <style>
 .cmp{display:grid;gap:22px;margin-top:20px}.cmp small{font-size:15px;color:var(--blue);display:block}
 .cmp div div{font-size:clamp(26px,4.4vw,50px);line-height:1.25;overflow-wrap:anywhere}
@@ -58,13 +58,13 @@ Billing</textarea>
 .keys button{font-family:inherit;font-size:30px;line-height:1;font-weight:inherit;font-style:inherit;font-feature-settings:inherit;height:56px;border:0;background:var(--soft);color:var(--ink);cursor:pointer;border-radius:0}.keys button[aria-pressed=true]{background:var(--red);color:#fff}
 @media(max-width:600px){.map{grid-template-columns:minmax(0,1fr)}.big{position:static}}
 </style>
-<section class="band"><div class="in"><h2>Every character so far</h2><p>These follow the bold, italic and plain capital switches at the top.</p><div class="map" id="map"><div class="big"><div id="one">g</div><p id="info"></p></div><div class="keys" id="keys"></div></div></div></section>
+<section class="band"><div class="in"><h2>Every character so far</h2><p>These follow the bold and italic switches at the top.</p><div class="map" id="map"><div class="big"><div id="one">g</div><p id="info"></p></div><div class="keys" id="keys"></div></div></div></section>
 <style>
 .ui{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
 .pane{background:#fff;color:#17120f;padding:20px 22px;font-size:15px;line-height:1.45}.pane h3{font-size:22px;font-weight:700;margin:0 0 10px;line-height:1.2}
 .row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #17120f2e}.row span:last-child{color:#c4142b;white-space:nowrap}.row small{display:block;font-size:13px;color:#5b4f4a}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btns span{padding:11px 16px;background:#17120f;color:#fff;font-weight:700}.btns span+span{background:none;color:#17120f;box-shadow:inset 0 0 0 2px #17120f}
-.caps{font-size:26px;line-height:1.35}.caps small{display:block;font-size:15px}
+.caps{font-size:26px;line-height:1.35}
 </style>
 <section class="hero band"><div class="in"><h2>In an interface</h2><div class="ui">
 <div class="pane"><h3>Export Settings</h3>
@@ -73,20 +73,18 @@ Billing</textarea>
 <div class="row"><span>Items selected<small><u>Review the list</u></small></span><span>57 of 75</span></div>
 <div class="row"><span>Storage used<small><s>120.00 GB</s> 200.00 GB plan</small></span><span>111.75 GB</span></div>
 <div class="btns"><span>Save Changes</span><span>Cancel</span></div><small style="display:block;margin-top:14px;font-size:13px">Sample screen, set at 13, 15 and 22 pixels</small></div>
-<div class="caps"><p>Quiet Mode, Bright Nights<small>One capital starts a word, so it gets the Old English form.</small></p>
-<p>PDF, FAQ, NASA, SAVE<small>Two or more together switch to plain capitals by themselves.</small></p>
-<p style="font-feature-settings:'calt' 0">PDF, FAQ, NASA, SAVE<small>The same words with that switch turned off.</small></p></div>
+<div class="caps"><p>Quiet Mode, Bright Nights</p><p>PDF, FAQ, NASA, SAVE</p></div>
 </div></div></section>
 <script>
 {
 const $=i=>document.getElementById(i),U=@@UNITS@@;
 const F=[["Pisar",'"Pisar"',.54],["Libre Franklin, weight @@LF@@",'"Libre Franklin"',.53,@@LF@@],["Atkinson Hyperlegible Next, weight @@AT@@",'"Atkinson Hyperlegible Next"',.496,@@AT@@]];
 $('rows').innerHTML=F.map(f=>`<div><small>${f[0]}</small><div style='font-family:${f[1]},sans-serif;font-weight:${f[3]||400};font-size:calc(clamp(26px,4.4vw,50px)*${(.54/f[2]).toFixed(3)})'></div></div>`).join('');
-const P=[["Il1","Capital I has bars, l has a tail, 1 has a flag and a base"],["O0","Zero is narrower with a diamond inside"],["bd","b has a flat foot, d has a pen kick"],["pq","q kicks right at the bottom"],["ij","Diamond dots and a flag on the stem"],["rnm","r carries a flag, so it separates from n"],["ag","Two-story forms, unlike o, c or 9"],["B8","B has a thorn and a pen-cut corner"]];
+const P=[["Il1","Capital I has bars, l has a tail, 1 has a wide base"],["O0","Zero is narrower with a dot inside"],["bd","d has a flat foot that points right"],["pq","p has a foot on both sides, q only on the right"],["ij","j drops below the line and hooks left"],["rnm","r stops short, so there is a gap before n"],["ag","Two-story forms, unlike o, c or 9"],["B8","B has square corners on its left side"]];
 $('pairs').innerHTML=P.map(p=>`<div><b>${p[0]}</b><span>${p[1]}</span></div>`).join('');
-const text=()=>{$('text').style.fontSize=$('size').value+'px';$('so').value=$('size').value;const t=$('text');t.classList.toggle('g',$('grid').checked);t.style.fontWeight=$('sb').checked?700:400;t.style.fontStyle=$('si').checked?'italic':'';t.style.textDecorationLine=[$('su').checked&&'underline',$('ss').checked&&'line-through'].filter(Boolean).join(' ')||'none';t.style.fontFeatureSettings=$('pl').checked?"'ss01'":'';$('map').style.cssText=`font-weight:${t.style.fontWeight};font-style:${t.style.fontStyle||'normal'};font-feature-settings:${$('pl').checked?"'ss01'":'normal'}`};
+const text=()=>{$('text').style.fontSize=$('size').value+'px';$('so').value=$('size').value;const t=$('text');t.classList.toggle('g',$('grid').checked);t.style.fontWeight=$('sb').checked?700:400;t.style.fontStyle=$('si').checked?'italic':'';t.style.textDecorationLine=[$('su').checked&&'underline',$('ss').checked&&'line-through'].filter(Boolean).join(' ')||'none';$('map').style.cssText=`font-weight:${t.style.fontWeight};font-style:${t.style.fontStyle||'normal'}`};
 const cmp=()=>{for(const d of $('rows').querySelectorAll(':scope>div>div')){d.textContent=$('cmp').value;d.style.filter=+$('blur').value?`blur(${$('blur').value}px)`:''}$('bo').value=$('blur').value};
-$('size').oninput=text;for(const i of ['grid','sb','si','su','ss','pl'])$(i).onchange=text;$('cmp').oninput=$('blur').oninput=cmp;
+$('size').oninput=text;for(const i of ['grid','sb','si','su','ss'])$(i).onchange=text;$('cmp').oninput=$('blur').oninput=cmp;
 const keys=$('keys');for(const c of Object.keys(U)){if(c===' ')continue;const b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>show(c);keys.append(b)}
 function show(c){$('one').textContent=c;$('info').textContent=`${U[c]} units wide, ${U[c]*150} of 1000 per em`;for(const b of keys.children)b.setAttribute('aria-pressed',b.textContent===c)}
 $('size').value=innerWidth<600?60:innerWidth<1000?92:120;

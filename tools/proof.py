@@ -7,7 +7,7 @@ several past bugs (half a curly brace missing, specks under the ampersand) passe
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, features
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/images"
@@ -17,19 +17,18 @@ STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 SCALE = 4  # draw large, then shrink: Pillow's own hinting nudges letter widths at small sizes
 
 
-def sheet(name, rows, width=1700, pad=30, calt=True):
-    """rows: (style, size, text). calt=False keeps Old English capitals when several are in a row."""
-    options = None if calt else ["-calt"]
+def sheet(name, rows, width=1700, pad=30):
+    """rows: (style, size, text)."""
     width, pad, rows = width * SCALE, pad * SCALE, [(st, size * SCALE, t) for st, size, t in rows]
     height = sum(int(size * 1.25) for _, size, _ in rows) + 2 * pad
     image = Image.new("L", (width, height), 255)
     draw, y = ImageDraw.Draw(image), pad
     for style, size, text in rows:
         file = next((ROOT / "fonts/ttf").glob(f"*-{style}.ttf"))
-        font = ImageFont.truetype(str(file), size, layout_engine=ImageFont.Layout.RAQM)
-        if font.getlength(text, features=options) + 2 * pad > width:
+        font = ImageFont.truetype(str(file), size)
+        if font.getlength(text) + 2 * pad > width:
             print(f"warning: {name}: '{text[:20]}...' is cut off at the right edge")
-        draw.text((pad, y), text, font=font, fill=0, features=options)
+        draw.text((pad, y), text, font=font, fill=0)
         y += int(size * 1.25)
     OUT.mkdir(parents=True, exist_ok=True)
     image = image.reduce(SCALE)
@@ -38,7 +37,7 @@ def sheet(name, rows, width=1700, pad=30, calt=True):
 
 
 def icon():
-    """The playground's icon: an ink-dark Old English P on the page's off-white."""
+    """The playground's icon: an ink-dark P on the page's off-white."""
     side = 180 * SCALE
     image = Image.new("RGB", (side, side), "#f3ede0")
     font = ImageFont.truetype(str(next((ROOT / "fonts/ttf").glob("*-Bold.ttf"))), int(side * 1.02))
@@ -76,20 +75,16 @@ WORDS = (
 )
 
 if __name__ == "__main__":
-    if not features.check("raqm"):
-        sys.exit("Pillow needs Raqm support here, or the proofs would not swap capitals the way apps do.")
     if len(sys.argv) > 1:
         sheet("custom", [(s, 90, sys.argv[1]) for s in STYLES])
     else:
-        sheet("capitals", [(s, 130, t) for s in STYLES for t in CAPS], calt=False)
-        sheet("plain-capitals", [(s, 130, t) for s in STYLES for t in CAPS])
+        sheet("capitals", [(s, 130, t) for s in STYLES for t in CAPS])
         sheet("lowercase-figures", [(s, 130, t) for s in STYLES for t in LOWER])
         sheet("punctuation", [(s, 110, t) for s in STYLES for t in MARKS])
         sheet("symbols", [(s, 110, t) for s in STYLES for t in SYMBOLS])
         icon()
         sheet("accents", [(s, 100, t) for s in STYLES for t in ACCENTS], width=1950)
-        sheet("accented-capitals", [(s, 100, t) for s in STYLES for t in ACCENTED_CAPS], width=1850, calt=False)
-        sheet("accented-plain-capitals", [(s, 100, t) for s in STYLES for t in ACCENTED_CAPS], width=1850)
+        sheet("accented-capitals", [(s, 100, t) for s in STYLES for t in ACCENTED_CAPS], width=1850)
         sheet("accented-words", [(s, 64, t) for s in STYLES for t in WORDS], width=2150)
         text = "Save Changes  Quick Export  Il1 O0 B8 S5 rn m  57 of 75"
         sheet("text-sizes", [(s, size, text) for size in (44, 28, 18, 14) for s in STYLES], width=1500)

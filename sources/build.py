@@ -12,7 +12,6 @@ import unicodedata
 from pathlib import Path
 
 from fontTools.agl import UV2AGL
-from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.otlLib.builder import buildStatTable
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -31,28 +30,11 @@ from symbols import ARROWS
 
 ROOT = Path(__file__).resolve().parent.parent
 STYLES = {"Regular": (False, False), "Bold": (True, False), "Italic": (False, True), "Bold Italic": (True, True)}
-SMALL_MARKS = ".,:;\u00b7\u2022"  # softened less, or their points disappear
 ELLIPSIS = "…"  # set as three periods, so it matches "..." exactly
 
 
 def glyph_name(key):
-    char, dot, form = key.partition(".plain")
-    return UV2AGL.get(ord(char), f"uni{ord(char):04X}") + dot + form
-
-
-# calt: two or more capitals in a row become plain. ss01: plain capitals everywhere.
-CAPITALS = sorted(key for key in G if key + ".plain" in G)
-FEATURES = f"""
-languagesystem DFLT dflt; languagesystem latn dflt;
-@old = [{' '.join(map(glyph_name, CAPITALS))}];
-@plain = [{' '.join(glyph_name(c + '.plain') for c in CAPITALS)}];
-lookup toPlain {{ sub @old by @plain; }} toPlain;
-feature calt {{
-  sub @old' lookup toPlain @old;
-  sub @plain @old' lookup toPlain;
-}} calt;
-feature ss01 {{ featureNames {{ name "Plain capitals"; }}; sub @old by @plain; }} ss01;
-"""
+    return UV2AGL.get(ord(key), f"uni{ord(key):04X}")
 
 
 def svg_name(key):
@@ -78,7 +60,7 @@ def draw(key, bold, italic):
         return width, None
     else:
         path = weigh(key, bold)
-    path = soften(path, 5, 8) if key in SMALL_MARKS else soften(path)
+    path = soften(path)
     if italic and key not in ARROWS:  # a slanted arrow would point somewhere else
         path = slant(path)
     path.simplify(fix_winding=True, clockwise=True)
@@ -114,7 +96,7 @@ def add_tables(font, bold, italic):
 def write_svg(folder, key, width, path):
     pen = SVGPathPen(None, ntos=lambda v: f"{round(v, 1):g}")
     path.draw(TransformPen(pen, (1, 0, 0, -1, 0, 820)))
-    title = unicodedata.name(key[0]).lower() + (" (plain)" if len(key) > 1 else "")
+    title = unicodedata.name(key).lower()
     (folder / f"{svg_name(key)}.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} 1060">'
         f'<title>{title}</title><path d="{pen.getCommands()}"/></svg>\n'
@@ -134,8 +116,7 @@ def build(style, out=ROOT):
         name = glyph_name(key)
         order.append(name)
         widths[name] = width
-        if len(key) == 1:
-            cmap[ord(key)] = name
+        cmap[ord(key)] = name
         pen = TTGlyphPen(None)
         if path is not None:
             path.draw(Cu2QuPen(pen, 0.6))
@@ -204,7 +185,6 @@ def build(style, out=ROOT):
     font["head"].fontRevision = float(M.VERSION)
     font["head"].created = font["head"].modified = calendar.timegm(time.strptime(M.RELEASED, "%Y-%m-%d")) + 2082844800
     font.recalcTimestamp = False
-    addOpenTypeFeaturesFromString(font, FEATURES)
     add_tables(font, bold, italic)
     ttf = out / "fonts/ttf" / f"{file}.ttf"
     font.save(ttf)

@@ -11,7 +11,8 @@ import pathops
 from metrics import OV, XH
 
 V, H = 116, 92  # default stroke thickness: vertical, horizontal
-NIB = 32  # pen-cut angle in degrees
+NIB = 32  # angle that cuts the ends of curved strokes, in degrees
+CUT = 12  # slope on the tops of some small stems, in degrees
 
 
 def width_for(deg, v=V, h=H):
@@ -173,34 +174,27 @@ def diag(x0, y0, x1, y1, w):
     return poly((x0 - w / 2, y0), (x0 + w / 2, y0), (x1 + w / 2, y1), (x1 - w / 2, y1))
 
 
-def bar(x0, y0, x1, y1, l=0, r=0):
-    """Horizontal bar with optional pen-sheared ends."""
-    return poly((x0 - l / 2, y0), (x1 - r / 2, y0), (x1 + r / 2, y1), (x0 + l / 2, y1))
-
-
-def diamond(cx, cy, r, s=1.0):
-    """The nib's own mark: a slightly turned diamond."""
-    return poly(
-        (cx - r * s, cy - r * 0.12), (cx - r * 0.12, cy - r), (cx + r * s, cy + r * 0.12), (cx + r * 0.12, cy + r)
+def disc(cx, cy, rx, ry):
+    """Filled ellipse."""
+    a, b = rx * 0.5523, ry * 0.5523
+    return outline(
+        (cx - rx, cy),
+        (cx - rx, cy + b, cx - a, cy + ry, cx, cy + ry),
+        (cx + a, cy + ry, cx + rx, cy + b, cx + rx, cy),
+        (cx + rx, cy - b, cx + a, cy - ry, cx, cy - ry),
+        (cx - a, cy - ry, cx - rx, cy - b, cx - rx, cy),
     )
 
 
-def stem(cx, y0, y1, w=None, flag=0, slope=None):
-    """Upright whose top is cut by the pen: high on the right, low on the left."""
-    w = w or V
-    dy = (w + flag) * math.tan(math.radians(slope if slope is not None else NIB))
+def square(cx, y, size=122):
+    """The dot, standing on y."""
+    return rect(cx - size / 2, y, cx + size / 2, y + size)
+
+
+def stem(cx, y0, y1, w=V):
+    """Small upright with a slightly sloped top, high on the right."""
     a, b = cx - w / 2, cx + w / 2
-    if flag:
-        y = y1 - dy
-        return outline(
-            (a, y0),
-            (b, y0),
-            (b, y1),
-            (a - flag, y + 8),
-            (a - flag, y - 8),
-            (a - flag * 0.45, y - 14, a, y - 44, a, y - 104),
-        )
-    return poly((a, y0), (b, y0), (b, y1), (a, y1 - dy))
+    return poly((a, y0), (b, y0), (b, y1), (a, y1 - w * math.tan(math.radians(CUT))))
 
 
 def flip(p, cx, cy):
@@ -233,11 +227,6 @@ def half(path, p, q):
     n = np.array([-d[1], d[0]])
     a, b = p - d * 3000, q + d * 3000
     return cut(path, poly(*[tuple(map(float, v)) for v in (a, b, b + n * 3000, a + n * 3000)]))
-
-
-def foot(cx, y0, y1, w=None, flag=0):
-    """A stem whose foot, not its top, carries the pen cut."""
-    return flip(stem(cx, y0, y1, w, flag), cx, (y0 + y1) / 2)
 
 
 def outline(*cmds):
@@ -326,9 +315,10 @@ def soften(path, convex=9, concave=20):
     return out
 
 
-# --- parts shared by the small letters in glyphs.py and accents.py
+# --- parts shared by glyphs.py and accents.py
 T, B = XH + OV - H / 2, H / 2 - OV  # centre-lines of round tops and bottoms at x-height
 SL, SR = 113, 487  # stem centres in a 4-unit letter
+SLAB = 88  # thickness of the flat feet and tops on small letters
 
 
 def arch(xs, xe, y1=0):
@@ -338,3 +328,23 @@ def arch(xs, xe, y1=0):
 
 def bowl():
     return stroke([(SL + 12, 345, 90, 44), (318, T, 0), (504, 270, -90), (318, B, 180), (SL + 12, 195, 90, 44)])
+
+
+def left_bowl():
+    """The bowl of d and q."""
+    nodes = [(133, 345, 90, 44), (322, T, 0), (504, 270, -90), (322, B, 180), (133, 195, 90, 44)]
+    return flip(stroke(nodes), 300, 270)
+
+
+def comma(x, y=0, size=1):
+    """The square dot with a tail; y is where the dot stands."""
+    f = lambda *v: tuple(o + c * size for o, c in zip((x, y) * 3, v))
+    return outline(
+        f(-60, 122),
+        f(62, 122),
+        f(62, 30),
+        f(62, -50, 20, -112, -52, -146),
+        f(-84, -98),
+        f(-36, -74, -12, -44, -6, 0),
+        f(-60, 0),
+    )

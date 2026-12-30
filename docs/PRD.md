@@ -11,7 +11,7 @@ Pisar is a Slavic word for "scribe", pronounced PEE-sar. The working name was "A
 
 ## 1. Summary
 
-Pisar is an original typeface for app and web interfaces. It has the plain, sturdy build of Franklin Gothic, with Old English capitals and pen-cut details. It is meant to stay readable for people with low vision.
+Pisar is an original typeface for app and web interfaces. It has the plain, sturdy build of Franklin Gothic, with plain capitals and flat feet on a few letters that are easy to confuse. It is meant to stay readable for people with low vision.
 
 Two ideas set it apart:
 
@@ -26,14 +26,14 @@ Two ideas set it apart:
 **Goals**
 
 1. Clear interface text from 12 px up, on phones and desktops.
-2. Common lookalikes (`I l 1`, `O 0`, `B 8`, `S 5`, `rn m`) that can be told apart, with character carried mostly in the tops of letters.
-3. A recognizable voice: modern first, Old English second.
+2. Common lookalikes (`I l 1`, `O 0`, `B 8`, `S 5`, `rn m`) that can be told apart.
+3. A calm, plain voice. A detail stays only if it helps tell letters apart.
 4. Regular, bold, italic and bold italic that work with underline, strikethrough, superscript and subscript.
 5. Crisp at any zoom. Fonts are the shipped product, and an SVG of every character is exported too.
 
 **Non-goals for 1.0**
 
-- Full blackletter, or decoration that costs legibility in lowercase
+- Blackletter, or decoration that costs legibility
 - Setting long books or articles
 - Scripts beyond Latin
 - Claims that the font improves reading for people with low vision (see [section 11](#11-evidence-and-its-limits))
@@ -45,8 +45,9 @@ Robert's decisions are settled. Defaults were chosen during drafting and can cha
 | Decision | Source |
 |---|---|
 | Draw from scratch, not from an existing font | Robert |
-| Classic feel close to Franklin Gothic, modern with some Old English flair | Robert |
-| Capitals lean further into Old English | Robert |
+| Classic feel close to Franklin Gothic | Robert |
+| Less stylized, with lookalikes that contrast as well as Courier New's | Robert, 2026-12-29 |
+| Plain capitals only. This replaces his earlier choice of Old English capitals | Robert, 2026-12-29 |
 | Each character must read as one smooth shape, never as parts stitched together | Robert |
 | Primarily for interfaces | Robert |
 | Proportional, with widths in predictable ratios that realign often | Robert |
@@ -55,9 +56,8 @@ Robert's decisions are settled. Defaults were chosen during drafting and can cha
 | 6-unit grid (`m` = 6). Finer 9- and 12-unit grids follow Franklin more closely but align less often | Default |
 | Same widths across all four styles | Default |
 | No kerning, because it would break alignment | Default |
-| Two or more capitals in a row switch to a plain set | Default |
 | Italic is a 10° slant with unchanged letter shapes | Default |
-| Diamond dots, and thorns on main capital stems | Default, thorn is open ([D2](#9-open-decisions)) |
+| Square dots, and a slight slope on some small stems | Default |
 
 ## 4. Design specification
 
@@ -100,13 +100,11 @@ An accented letter is as wide as its plain letter, except `ď`, `ľ` and `ŀ`. T
 
 `ď`, `ľ` and `ŀ` are one unit wider than `d` and `l`, because their mark sits beside the letter.
 
-The plain capitals have the same widths as the Old English ones, so swapping sets never reflows text.
-
 ### 4.3 Drawing rules
 
-1. **Pen cuts point one way.** Tops of stems are high on the right and low on the left, as a broad pen leaves them.
-2. **Flags** at the top left mark `b d h i j k l r`. Feet with a kick mark `d` and `q`, which separates `d` from `b` and `q` from `p`.
-3. **Dots are diamonds:** `i`, `j`, period, colon, the inside of `0`.
+1. **Slopes point one way.** The tops of `b d h k m n p r` slope 12°, high on the right. Other stems are square.
+2. **Flat feet and tops only where they separate letters.** `d` and `q` have a foot on the right, `p` has one on both sides, and `b` has none. `i j l` have a flat top on the left.
+3. **Dots are square,** except the oval inside `0` and the round `•`.
 4. **Open shapes.** Keep the openings of `a c e s` wide.
 5. **Two-story `a` and `g`.** Keep them in italic too.
 6. **Softened corners.** Every corner is rounded slightly at build time. Inner joints are rounded more than outer corners.
@@ -114,17 +112,7 @@ The plain capitals have the same widths as the Old English ones, so swapping set
 
 ### 4.4 Capitals
 
-Two sets share the same widths:
-
-- **Old English (default).** Pointed bowls on round letters, slanted pen tops, kicked feet, flat beaks on arms, and a thorn at mid height on `B D E F H I K L M N P R`.
-- **Plain.** A sturdy sans with a small wedge on left stems, for acronyms and all-caps labels.
-
-### 4.5 OpenType features
-
-| Feature | Behavior | Default |
-|---|---|---|
-| `calt` | Two or more capitals in a row use the plain set: "PDF", "SAVE" | On |
-| `ss01` | Plain capitals everywhere | Off |
+One plain, sturdy set with square ends. `I` has bars and `J` has a top bar, which separates them from `l` and `1`. The Old English set and its automatic swapping were removed on 2026-12-29 and are in the git history up to `5a4c0cc`.
 
 ## 5. Requirements
 
@@ -135,7 +123,6 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R1 | Widths are whole grid units and identical across styles | P0 | Done | Tests pass |
 | R2 | Styles link as one family, and bold and italic are never faked | P0 | Tables done, apps untested | Each platform in R9 picks the right file |
 | R3 | Underline and strikethrough are clear in every style | P0 | Checked in Chrome | Checked on each platform in R9 |
-| R4 | Capitals swap correctly in running text | P0 | Done | Tests pass |
 | R5 | Lookalike pairs meet the M1 targets | P0 | Done | See [M1](#8-roadmap) |
 | R6 | No seams, specks or missing parts | P0 | Ongoing | Proof sheets reviewed by eye at 400 px |
 | R7 | Western and Central European accents | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
@@ -157,8 +144,7 @@ sources/
   glyphs.py       lowercase, figures, punctuation; assembles the full set
   accents.py      accent marks, accented letters, æ œ ß ð þ and similar
   symbols.py      money, legal marks, math, arrows, check and cross
-  caps.py         Old English capitals
-  plain_caps.py   plain capitals
+  caps.py         capitals
   styles.py       derives bold and italic
   build.py        writes fonts/ and svg/
 tester/           Pisar specimen page
@@ -170,7 +156,7 @@ reference/        comparison fonts, with their licenses
 
 - **Python is the source of truth.** `fonts/`, `svg/`, `tester/index.html` and `playground/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
 - **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
-- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 i j ! ? " “ ” %` (`BOLD` in `glyphs.py`) and `© ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`). Those have their own bold drawings, so change both. Accent marks set their regular and bold weights together in `accents.py`. Always check bold, where small gaps close up first.
+- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 %` (`BOLD` in `glyphs.py`) and `© ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`). Those have their own bold drawings, so change both. Accent marks set their regular and bold weights together in `accents.py`. Always check bold, where small gaps close up first.
 
 ## 7. Known issues
 
@@ -178,24 +164,24 @@ Similarity scores come from `tools/similarity.py`. 100 means identical under blu
 
 | ID | Issue | Pisar | Franklin | Atkinson |
 |---|---|---|---|---|
-| K6 | `S` and `5` too alike, as in every font tested | 98.8 | 99.2 | 99.3 |
-| | Average of 21 pairs | 94.8 | 95.5 | 94.8 |
+| K6 | `S` and `5` too alike, as in every font tested | 98.0 | 99.2 | 99.3 |
+| K18 | `i` and `j` became more alike with square stems | 91.0 | 91.4 | 88.6 |
+| | Average of 21 pairs | 94.0 | 95.5 | 94.8 |
 
-- **K7. Thorns blur below about 14 px** and may read as noise.
 - **K8. Uneven color.** `M` and `N` are lighter since M1 but still look a little darker than their neighbors, most of all in bold. `K` was listed too, but its ink is close to the average for capitals.
 - **K10. Loose pairs.** Without kerning, "AV", "To" and "LT" show gaps. Any fix must move in whole units or be opt-in.
 - **K11. No hinting.** The font asks for smooth, unhinted rendering. Systems that auto-hint can round letter widths at small sizes and break the equal-width promise, so check Windows, Linux and Android in M3.
-- **K12. `I` and `l` are the most alike pair,** at 98.9 against 100.0 for Franklin and 98.4 for Atkinson. No target is set yet.
+- **K12. `I` and `l` are the most alike pair,** at 98.7 against 100.0 for Franklin and 98.4 for Atkinson. No target is set yet.
 - **K14. `t` and `1` became more alike in M1,** from 96.8 to 98.0, because of the larger flag on `1`. Franklin scores 95.9 and Atkinson 96.7. The lookalike tool doesn't track this pair yet. **Accepted by Robert on 2026-12-27:** he compared three higher flags and prefers the current `1`, so don't redraw it for this.
-- **K15. Bold double quotes are slightly smaller than bold single quotes,** and bold `g` has a small flat corner inside its lower bowl. Both show only at large sizes.
-- **K16. `+` and `×` are nearly identical under blur,** at 99.3 against 98.5 for Franklin and 98.2 for Atkinson. Shrinking `×` barely helps, because both are crosses of the same weight. `÷` scores 97.6 against `+`, below both reference fonts.
+- **K15. Bold `g` has a small flat corner inside its lower bowl.** It shows only at large sizes.
+- **K16. `+` and `×` are nearly identical under blur,** at 99.3 against 98.5 for Franklin and 98.2 for Atkinson. Shrinking `×` barely helps, because both are crosses of the same weight. `÷` scores 98.8 against `+`, between Franklin at 98.6 and Atkinson at 99.8.
 - **K17. Small unevenness in the symbols.** One stroke of `✕` is thicker than the other (112 and 92 units), which shows most in italic. The diagonal arrows sit 15 units off centre. In bold, vertical arrows are slightly thicker than horizontal ones (127 and 114 units). None of this shows at interface sizes.
 
 ## 8. Roadmap
 
 ### M1. Legibility fixes
 
-**Done.** Robert approved the new shapes on 2026-12-27.
+**Done.** Robert approved these shapes on 2026-12-27. The calmer letters of 2026-12-29 replaced them and still meet every target.
 
 | Pair | Before | After | Target |
 |---|---|---|---|
@@ -213,7 +199,6 @@ None of the other 16 tracked pairs rose more than 0.3. Across all letters and fi
 
 - **Symbols first:** `… € £ ¥ ¢ © ® ™ ° × ÷ ± − ≤ ≥ ≠ § ¶ « » ‹ › ¡ ¿`, arrows, check and cross. Drawn on 2026-12-27 and approved by Robert on 2026-12-29. Money is as wide as a figure, `…` is exactly three periods, and arrows stay upright in italic so they still point the right way. `✕` and `✗` share one drawing.
 - **Accents:** Latin-1, Latin Extended-A and the Romanian `Ș ș Ț ț`. Drawn and approved on 2026-12-29. Each mark is drawn once in `accents.py` and placed on the finished letter, so one change updates every form.
-- Accented capitals have an Old English and a plain form, and `calt` and `ss01` swap them, so "ÉCOLE" stays in one set.
 - **Line box:** unchanged at 950 / −250. Every accent fits. Stacked accents, as in Vietnamese, would not, and they are outside this set.
 - `Ģ Ķ ķ Ļ ļ Ņ ņ Ŗ ŗ Ș ș Ț ț` have a comma below, and `ģ` has one above. `Ç ç Ş ş Ţ ţ` have a cedilla.
 - The mark beside `ď ľ Ľ ť` is slimmer than an apostrophe and leans, so `ď` doesn't read as `d'`. FontBakery can't measure it and asks for a check by eye (`decomposed-outline`), which is expected.
@@ -252,12 +237,12 @@ Robert asked on 2026-12-29 for an interactive page for testing, comparing and le
 
 ## 9. Open decisions
 
-These are Robert's. Don't settle them by default. D1 and D3 are decided and kept here for the record.
+These are Robert's. Don't settle them by default. D1, D2 and D3 are decided and kept here for the record.
 
 | ID | Question | Recommendation |
 |---|---|---|
 | D1 | Final name | **Decided 2026-12-27: Pisar**, a Slavic word for "scribe". No existing font of that name was found in a font-name database or a web search; trademarks have not been cleared. |
-| D2 | Keep the thorn on capital stems? | Keep it for headings and drop it for text at small sizes, possibly as a separate optical size |
+| D2 | Keep the thorn on capital stems? | **Decided 2026-12-29: no.** Robert chose plain capitals |
 | D3 | License | **Decided 2026-12-27: SIL Open Font License 1.1.** Anyone can use, embed and modify the font, but not sell it on its own. The text is in `OFL.txt` |
 | D4 | Will letters be edited in a drawing app? | Stay with Python source for now. If Robert wants to edit by hand, add an SVG import step before M2 |
 | D5 | Is a small-size version worth the extra files? | Decide after M3 screenshots |
@@ -298,10 +283,9 @@ body {
   font-family: "Pisar", sans-serif;
   font-synthesis: none; /* never fake a style */
 }
-.plain-caps { font-feature-settings: "ss01"; }
 ```
 
-Letter spacing keeps the grid only if it is the same everywhere. Browsers may also turn off `calt` when letter spacing is set, so check acronyms there.
+Letter spacing keeps the grid only if it is the same everywhere.
 
 **iOS and macOS (SwiftUI)**
 

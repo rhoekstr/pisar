@@ -1,6 +1,6 @@
 # Pisar
 
-Pisar is an original typeface for interfaces, with a Franklin Gothic build and Old English capitals. The name is a Slavic word for "scribe" and is pronounced PEE-sar. Every character is a whole number of grid units wide, and bold and italic take the same space as regular.
+Pisar is an original typeface for interfaces, with a Franklin Gothic build, plain capitals and flat feet on a few letters that are easy to confuse. The name is a Slavic word for "scribe" and is pronounced PEE-sar. Every character is a whole number of grid units wide, and bold and italic take the same space as regular.
 
 **Status:** draft 0.2, Western and Central European letters and common symbols. Letter shapes will still change.
 

@@ -6,9 +6,9 @@ bold. Money is 4 units wide so it lines up with figures, and math matches + and 
 
 import math
 
+from caps import CAPITALS, CB, CT
 from metrics import CAP, U, XH
-from pen import NIB, bar, diag, diamond, flip, join, outline, oval, poly, rect, stroke
-from plain_caps import CB, CT, PLAIN
+from pen import NIB, diag, flip, join, outline, oval, poly, rect, square, stroke
 from styles import remap
 
 
@@ -24,16 +24,13 @@ def inset(path, size, cx, cy):
     return remap(path, lambda x, y: (cx + (x - (x0 + x1) / 2) * size, cy + (y - (y0 + y1) / 2) * size))
 
 
-def marks(g, bold):
-    """Symbols built from characters already drawn; g is the glyph set, bold its bold drawings.
-
-    Returns (symbols, bold drawings).
-    """
+def marks(g):
+    """Symbols built from characters already drawn; g is the glyph set."""
     lt = g["<"][1]
     raised = remap(lt, lambda x, y: (x, 430 + (y - 360) * 0.86))
     under = rect(66, 40, 534, 130)
     upside = lambda p, x: flip(p, x, XH / 2)
-    symbols = {
+    return {
         "¢": (4, join(g["c"][1], rect(270, -100, 354, 40), rect(270, 500, 354, 640))),
         "≤": (4, join(raised, under)),
         "≥": (4, join(remap(raised, lambda x, y: (600 - x, y)), under)),
@@ -41,7 +38,6 @@ def marks(g, bold):
         "¡": (2, upside(g["!"][1], 150)),
         "¿": (4, upside(g["?"][1], 300)),
     }
-    return symbols, {"¡": upside(bold["!"], 150), "¿": upside(bold["?"], 300)}
 
 
 def arrow(length, both=False):
@@ -74,7 +70,7 @@ ARROWS = {
 
 
 def badge(letter, size, v, h):
-    return join(oval(450, 360, 376, 372, v=v, h=h), inset(PLAIN[letter][1], size, 450, 360))
+    return join(oval(450, 360, 376, 372, v=v, h=h), inset(CAPITALS[letter][1], size, 450, 360))
 
 
 def trademark(x, v, h):
@@ -110,16 +106,16 @@ SYMBOLS = {
                 [(534, 604, 124), (366, CT, 180, 98), (164, 360, -90, 118), (366, CB, 0, 98), (538, 122, 58)],
                 cut0=NIB,
             ),
-            bar(34, 396, 442, 466, 0, 22),
-            bar(34, 254, 420, 324, 0, 22),
+            rect(34, 396, 442, 466),
+            rect(34, 254, 420, 324),
         ),
     ),
     "£": (
         4,
         join(
             stroke([(506, 572, 116), (366, CT, 180, 98), (222, 530, -90, 118), (222, 60, -90, 118)], cut0=NIB),
-            bar(64, 0, 536, 96, 0, 26),
-            bar(60, 318, 440, 398, 22, 22),
+            rect(64, 0, 536, 96),
+            rect(60, 318, 440, 398),
         ),
     ),
     "¥": (
@@ -128,8 +124,8 @@ SYMBOLS = {
             diag(300, 300, 92, CAP, 134),
             diag(300, 300, 508, CAP, 122),
             rect(240, 0, 360, 340),
-            bar(80, 246, 520, 316, 0, 0),
-            bar(80, 112, 520, 182, 0, 0),
+            rect(80, 246, 520, 316),
+            rect(80, 112, 520, 182),
         ),
     ),
     "©": (6, badge("C", 0.56, 78, 70)),
@@ -137,7 +133,7 @@ SYMBOLS = {
     "™": (6, trademark(424, 68, 66)),
     "°": (3, oval(225, 590, 134, 138, v=76, h=68)),
     "×": (4, join(strut(132, 528, 468, 192, 92), strut(132, 192, 468, 528, 92))),
-    "÷": (4, join(rect(66, 314, 534, 406), diamond(300, 585, 90), diamond(300, 135, 90))),
+    "÷": (4, join(rect(66, 314, 534, 406), square(300, 502), square(300, 96))),
     "±": (4, join(rect(66, 380, 534, 472), rect(252, 206, 348, 646), rect(66, 40, 534, 130))),
     "\u2212": (4, rect(66, 314, 534, 406)),  # minus, not a hyphen
     "§": (4, join(section, flip(section, 300, 300))),

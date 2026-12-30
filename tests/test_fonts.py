@@ -29,16 +29,14 @@ FONTS = {s: TTFont(p) for s, p in PATHS.items()}
 each_style = pytest.mark.parametrize("style", build.STYLES)
 
 
-def shape(style, text, features=None):
-    """Glyph names and total advance width, as an app would lay the text out."""
+def width(style, text):
+    """Total advance width, as an app would lay the text out."""
     font = hb.Font(hb.Face(PATHS[style].read_bytes()))
     buffer = hb.Buffer()
     buffer.add_str(text)
     buffer.guess_segment_properties()
-    hb.shape(font, buffer, features or {})
-    return [font.glyph_to_string(i.codepoint) for i in buffer.glyph_infos], sum(
-        p.x_advance for p in buffer.glyph_positions
-    )
+    hb.shape(font, buffer)
+    return sum(p.x_advance for p in buffer.glyph_positions)
 
 
 @each_style
@@ -56,12 +54,12 @@ def test_widths_match_regular(style):
 @each_style
 @pytest.mark.parametrize("text", ["lll", "ni", "ft", "nl"])
 def test_alignment_promises(style, text):
-    assert shape(style, text)[1] == shape(style, "m")[1]
+    assert width(style, text) == width(style, "m")
 
 
 @each_style
 def test_figures_share_one_width(style):
-    assert len({shape(style, d)[1] for d in "0123456789"}) == 1
+    assert len({width(style, d) for d in "0123456789"}) == 1
 
 
 @each_style
@@ -76,29 +74,14 @@ def test_nothing_leaves_the_line_box(style):
 
 
 @each_style
-def test_capital_swapping(style):
-    assert shape(style, "Save")[0][0] == "S"
-    assert shape(style, "PDF")[0] == ["P.plain", "D.plain", "F.plain"]
-    assert shape(style, "a PDF File")[0][-4] == "F"
-    assert shape(style, "PDF", {"calt": False})[0] == ["P", "D", "F"]
-    assert shape(style, "Save", {"ss01": True})[0][0] == "S.plain"
-    assert shape(style, "PDF")[1] == shape(style, "PDF", {"calt": False})[1]
-
-
-@each_style
 def test_accented_letters(style):
-    """Every letter of Latin-1 and Latin Extended-A is there, as wide as its plain letter, and swaps like it."""
+    """Every letter of Latin-1 and Latin Extended-A is there and as wide as its plain letter."""
     cmap = FONTS[style].getBestCmap()
     letters = [chr(c) for c in range(0xC0, 0x180)]
     assert not [c for c in letters if ord(c) not in cmap]
     # beside d and l the caron sits to the right of the letter, which needs one more unit
     plain = {c: unicodedata.normalize("NFD", c)[0] for c in letters if c not in "ďľ"}
-    assert not [c for c, base in plain.items() if shape(style, c)[1] != shape(style, base)[1]]
-    assert shape(style, "École")[0][0] == "Eacute"
-    assert shape(style, "ÉCOLE")[0] == ["Eacute.plain", "C.plain", "O.plain", "L.plain", "E.plain"]
-    for c in [c for c in letters + ["Ș", "Ț"] if c.isupper()]:
-        assert all(g.endswith(".plain") for g in shape(style, c + "A")[0]), c
-        assert shape(style, c, {"ss01": True})[0][0].endswith(".plain"), c
+    assert not [c for c, base in plain.items() if width(style, c) != width(style, base)]
 
 
 @each_style
