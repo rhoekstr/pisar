@@ -1,7 +1,7 @@
 """Capitals."""
 
 from metrics import CAP, OV, U
-from pen import NIB, cut, diag, half, join, oval, poly, rect, stroke
+from pen import NIB, diag, half, join, oval, poly, rect, stroke
 
 CV, CH = 126, 100  # capital stem and horizontal thickness
 CT, CB = CAP + OV - 50, 50 - OV  # centre-lines of round tops and bottoms
@@ -82,7 +82,7 @@ g("M", 6, cst(138), cst(762), diag(449, 0, 140, CAP, 122), diag(454, 0, 756, CAP
 g("N", 5, cst(136), cst(614), diag(610, 0, 140, CAP, 134))
 g("O", 5, capr(375, 360, 330, 372))
 g("P", 4, cst(CL - 20), cs([(120, 670, 0), (356, 670, 0), (506, 494, -90), (356, 318, 180, 96), (120, 318, 180, 96)]))
-g("Q", 5, capr(375, 350, 330, 362), poly((300, 262), (410, 336), (748, -150), (590, -150)))
+g("Q", 5, capr(375, 350, 330, 362), poly((300, 262), (410, 336), (730, -150), (572, -150)))
 g(
     "R",
     5,
@@ -109,8 +109,7 @@ g("T", 4, cst(300), rect(38, CAP - CH, 562, CAP))
 g(
     "U",
     5,
-    cs([(CL - 6, 660, -90), (CL - 6, 280, -90), (375, CB, 0), (621, 280, 90), (621, CAP, 90)]),
-    cut(cst(CL - 6), rect(0, -10, 700, 600)),
+    cs([(CL - 6, CAP, -90), (CL - 6, 280, -90), (375, CB, 0), (621, 280, 90), (621, CAP, 90)]),
 )
 g("V", 5, diag(375, 0, 100, CAP, 142), diag(383, 0, 654, CAP, 126))
 g(

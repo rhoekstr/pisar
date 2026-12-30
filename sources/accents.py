@@ -125,7 +125,7 @@ def ogonek(b, x=44, y=44):
 
 
 def deep_ogonek(b):
-    """Starts further inside the letter, where a round or sloping foot would show its corner."""
+    """Starts further inside the letter, where the round foot of e would show its corner."""
     return ogonek(b, 58, 62)
 
 
@@ -146,7 +146,7 @@ def dot_beside(b):
 
 # --- letters drawn from scratch
 small_e = lambda: join(
-    stroke([(806, 236, 90), (634, T, 180), (450, 270, -90), (640, B, 0), (784, 88, 36)], cut1=100),
+    stroke([(806, 236, 90), (634, T, 180), (450, 270, -90), (640, B, 0), (784, 88, 36)], cut1=116),
     rect(450, 236, 846, 316),
 )
 tail = lambda x, w=None: stroke(
@@ -157,7 +157,7 @@ tail = lambda x, w=None: stroke(
 def small_l(top=ASC):
     return join(
         stroke([(124, top, -90), (124, 150, -90), (226, B + 2, 0), (288, 50, 14)], cut1=90),
-        rect(6, top - SLAB, 124, top),
+        rect(20, top - SLAB, 124, top),
     )
 
 
@@ -175,7 +175,7 @@ def left_of_o():
 
 
 LETTERS = {
-    "ĺ": (2, join(small_l(756), move(acute(False), 134, 788))),  # shorter than l, so the accent fits the line
+    "ĺ": (2, small_l(756)),  # shorter than l, so that the accent SPECIAL adds fits the line
     "ı": (2, join(rect(98, 0, 214, XH), rect(32, XH - SLAB, 156, XH))),
     "ȷ": (
         2,
@@ -199,7 +199,7 @@ LETTERS = {
         4,
         join(
             stroke([(SL, 0, 90), (SL, 540, 90), (276, ASC - 40, 0), (430, 592, -90, 108), (290, 432, 180, 84)]),
-            stroke([(290, 432, 0, 84), (500, 220, -90, 116), (330, B, 180), (246, 58, 162, 84)], cut1=70),
+            stroke([(290, 432, 0, 84), (500, 220, -90, 116), (330, B, 180), (258, 58, 162, 84)], cut1=90),
         ),
     ),
     "ð": (
@@ -210,7 +210,7 @@ LETTERS = {
             strut(230, 606, 468, 712, 58),
         ),
     ),
-    "þ": (4, join(stem(SL, DESC, ASC), bowl(), rect(12, DESC, 232, DESC + SLAB))),
+    "þ": (4, join(stem(SL, DESC, ASC), bowl(), rect(22, DESC, 232, DESC + SLAB))),
     "ŋ": (
         4,
         join(
@@ -246,7 +246,7 @@ LETTERS = {
 }
 
 # --- recipes. Where each mark sits: the centre of the letter's top, and of its foot
-TOP = dict(a=306, c=312, e=306, g=276, ı=156, ȷ=170, l=134, n=310, o=300, r=246, s=304, u=300, w=450, y=300, z=300)
+TOP = dict(a=306, c=312, e=306, g=276, ı=156, ȷ=170, n=310, o=300, r=246, s=304, u=300, w=450, y=300, z=300)
 TOP |= dict(A=378, C=398, D=356, E=334, G=394, H=375, I=225, J=372, L=190, N=375, O=375, R=356, S=306, T=300, U=372)
 TOP |= dict(W=450, Y=372, Z=303)
 FOOT = dict(c=316, s=300, t=300, k=300, l=190, n=300, r=134, C=366, G=366, K=380, L=320, N=375, R=380, S=296, T=302)
@@ -268,7 +268,8 @@ SPECIAL = {  # units, bases, marks as (drawing, x, y)
     "ď": (5, "d", (side_caron, 622, 592)),
     "ľ": (3, "l", (side_caron, 278, 592)),
     "Ľ": (4, "L", (side_caron, 392, 498)),
-    "ť": (3, "t", (side_caron, 372, 584)),
+    "ĺ": (2, "ĺ", (acute, 134, 788)),
+    "ť": (3, "t", (side_caron, 362, 588)),
     "ģ": (4, "g", (comma_above, 276, LOW)),
     "ĥ": (4, "h", (circumflex, 370, LOW)),
     "Đ": (5, "D", (through(16, 362, 356, 362, 84, 100), 0, 0)),
@@ -296,7 +297,7 @@ def recipes(glyphs):
     found = dict(SPECIAL)
     for char in [chr(c) for c in range(0xC0, 0x180)] + list("ȘșȚț"):
         parts = unicodedata.normalize("NFD", char)
-        if char in found or char in LETTERS or len(parts) != 2:
+        if char in found or len(parts) != 2:
             continue
         base, accent = parts
         base = {"i": "ı", "j": "ȷ"}.get(base, base) if accent not in "\u0327\u0328" else base

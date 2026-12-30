@@ -59,7 +59,7 @@ g("d", 4, stem(SR - 20, 0, ASC), left_bowl(), rect(SR - 20, 0, 596, SLAB))
 g(
     "e",
     4,
-    stroke([(500, 236, 90), (306, T, 180), (98, 270, -90), (314, B, 0), (474, 88, 36)], cut1=100),
+    stroke([(500, 236, 90), (306, T, 180), (98, 270, -90), (314, B, 0), (474, 88, 36)], cut1=116),
     rect(110, 236, 540, 316),
 )
 g(
@@ -108,8 +108,8 @@ g(
 )
 g("n", 4, stem(SL, 0, XH), arch(SL, SR))
 g("o", 4, oval(300, 270, 262, 282))
-g("p", 4, stem(SL, DESC, XH), bowl(), rect(12, DESC, 232, DESC + SLAB))
-g("q", 4, rect(SR - 78, DESC, SR + 38, XH), left_bowl(), rect(SR - 20, DESC, 596, DESC + SLAB))
+g("p", 4, stem(SL, DESC, XH), bowl(), rect(22, DESC, 232, DESC + SLAB))
+g("q", 4, rect(SR - 78, DESC, SR + 38, XH), left_bowl(), rect(SR - 20, DESC, 586, DESC + SLAB))
 g("r", 3, stem(132, 0, XH), stroke([(146, 320, 90, 44), (300, T, 0, 96), (398, 474, -24, 100)], cut1=78))
 g(
     "s",
@@ -335,7 +335,7 @@ g(
     5,
     stroke(
         [
-            (706, 0, 138, 132),
+            (620, 0, 138, 132),
             (260, 446, 126, 112),
             (196, 572, 90, 108),
             (322, CT, 0, 92),
@@ -352,7 +352,7 @@ g(
 g(
     "@",
     6,
-    stem(566, 200, 500, 80),
+    stem(566, 200, 485, 80),
     oval(446, 316, 160, 176, v=88, h=74),
     stroke(
         [
@@ -397,4 +397,4 @@ for _c, (_units, _path) in LETTERS.items():
     G[_c] = (_units * U, _path)
 RECIPES = recipes(G)
 for _c, (_units, *_) in RECIPES.items():
-    G[_c] = (_units * U, None)  # width only: build.py puts these together
+    G[_c] = (_units * U, G.get(_c, (0, None))[1])  # build.py puts these together; only ĺ has a base of its own

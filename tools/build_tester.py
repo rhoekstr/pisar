@@ -25,7 +25,7 @@ def placeholders():
     licenses = [ROOT / "OFL.txt", *sorted((ROOT / "reference").glob("*/OFL.txt"))]
     values["LICENSES"] = "\n\n".join(p.read_text(encoding="utf-8") for p in licenses)
     first = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-    order = [*first, *(c for c in G if len(c) == 1 and c not in first)]
+    order = [*first, *(c for c in G if c not in first)]
     values["UNITS"] = json.dumps({c: G[c][0] // U for c in order}).replace("<", "\\u003c")
     return values
 
