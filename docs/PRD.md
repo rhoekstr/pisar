@@ -130,8 +130,8 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R6 | No seams, specks or missing parts | P0 | Ongoing | Proof sheets reviewed by eye at 400 px |
 | R7 | Western and Central European accents | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
 | R8 | Common interface symbols | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
-| R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux looked at earlier. Chromium and WebKit measured on one Mac, not yet looked at. See [Platform checks](platform-checks.md) | Screenshots at 12, 14, 17 and 22 px approved |
-| R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Bigger text and wider spacing measured on one Mac. Zoom and Dynamic Type not tested | No clipping or collisions |
+| R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux looked at earlier. Chromium and WebKit measured on one Mac, and Edge, Chrome and Firefox on Windows. None looked at by Robert yet. See [Platform checks](platform-checks.md) | Screenshots at 12, 14, 17 and 22 px approved |
+| R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Bigger text and wider spacing measured on one Mac and on Windows. Zoom and Dynamic Type not tested | No clipping or collisions |
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
 | R12 | Web files stay small | P1 | Done, 14 to 18 KB each | Under 40 KB per style after M2 |
 | R13 | Pisar Fixed, the fixed-width family | P1 | Drawn in all four styles, approved 2026-12-30 | See [M5](#8-roadmap) |
@@ -175,7 +175,7 @@ Similarity scores come from `tools/similarity.py`, and the table is for Pisar. 1
 
 - **K8. Uneven color.** `M` and `N` are lighter since M1 but still look a little darker than their neighbors, most of all in bold. `K` was listed too, but its ink is close to the average for capitals.
 - **K10. Loose pairs.** Without kerning, "AV", "To" and "LT" show gaps. Any fix must move in whole units or be opt-in.
-- **K11. No hinting.** The font asks for smooth, unhinted rendering. Systems that auto-hint can round letter widths at small sizes and break the equal-width promise, so check Windows, Linux and Android in M3.
+- **K11. No hinting.** The font asks for smooth, unhinted rendering. Systems that auto-hint can round letter widths at small sizes and break the equal-width promise, so check Windows, Linux and Android in M3. On 2026-12-30, Edge, Chrome and Firefox on a Windows machine at GitHub kept the widths of the seven characters measured exact, from 12 to 22 px, at 100% and 150% scale. Linux and Android are still to be measured, and nobody has looked at a real Windows screen.
 - **K12. `I` and `l` are still close,** at 97.8 against 100.0 for Franklin and 98.4 for Atkinson. No target is set yet.
 - **K14. `t` and `1` became more alike in M1,** from 96.8 to 98.0, because of the larger flag on `1`. Franklin scores 95.9 and Atkinson 96.7. The lookalike tool doesn't track this pair yet. **Accepted by Robert on 2026-12-27:** he compared three higher flags and prefers the current `1`, so don't redraw it for this.
 - **K15. Bold `g` has a small flat corner inside its lower bowl.** It shows only at large sizes.
@@ -183,6 +183,7 @@ Similarity scores come from `tools/similarity.py`, and the table is for Pisar. 1
 - **K17. Small unevenness in the symbols.** One stroke of `✕` is thicker than the other (112 and 92 units), which shows most in italic. The diagonal arrows sit 15 units off centre. In bold, vertical arrows are slightly thicker than horizontal ones (127 and 114 units). None of this shows at interface sizes.
 - **K19. `0` and `8` are close under blur,** at 99.2 in both families, against 95.2 for Franklin and 97.1 for Atkinson. The lookalike tool doesn't track this pair yet.
 - **K22. `B` and `8` just miss their target,** at 95.1 against 95. The more open `8` cost 1.0 point. Robert chose it on 2026-12-30 because the old top was narrow, most of all in bold.
+- **K23. Edge and Chrome on Windows can trim the tallest accents,** by about half a pixel, when the line height is 1.2 and the box hides what sticks out. More line height should avoid it. Firefox doesn't do this.
 - **K20. Bold capitals with slanted feet can touch in Pisar Fixed,** such as `KX`, `XX` and `AA`. In regular they stay apart.
 - **K21. `Q` sits slightly low in both families.** Its top is 20 units below `O`.
 

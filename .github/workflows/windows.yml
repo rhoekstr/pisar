@@ -1,0 +1,24 @@
+# Opens the device check page in Edge, Chrome and Firefox on Windows, and keeps the pictures. Start it by hand.
+name: Check Windows
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: pip install selenium==4.55.0
+      - run: python tools/device_shots.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-screenshots
+          path: shots
