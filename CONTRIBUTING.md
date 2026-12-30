@@ -7,7 +7,7 @@ Thank you for helping. The most useful things you can send are:
 - **Missing characters** for a language written in Latin letters.
 - **Fixes** to the scripts, tests, playground or documentation.
 
-[Open an issue](https://github.com/rhoekstr/pisar/issues) for any of these. The overall style is settled, so changes to it (new decoration, other capitals, a different build) won't be accepted. The [design document](docs/PRD.md) explains what has been decided and why.
+Report problems and requests as [issues](https://github.com/rhoekstr/pisar/issues). Small fixes can go straight to a pull request. The overall style is settled, so changes to it (new decoration, other capitals, a different build) won't be accepted. The [design document](docs/PRD.md) explains what has been decided and why.
 
 ## Open an issue first
 
@@ -18,25 +18,23 @@ Please ask before you:
 - settle anything listed under [open decisions](docs/PRD.md#9-open-decisions)
 - add a dependency
 
-Small fixes can go straight to a pull request.
-
 ## Set up
 
-You need Python 3.12 to 3.14.
+You need Python 3.12 to 3.14. Fork the repository, then run these in a clone of your fork:
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 ```
 
-On Windows, activate with `.venv\Scripts\activate`.
+On Windows, use `python` instead of `python3`, and activate with `.venv\Scripts\activate`.
 
 | Command | What it does |
 |---|---|
 | `python sources/build.py` | Builds `fonts/` and `svg/` |
 | `python tools/build_tester.py` | Builds `tester/index.html` and `playground/index.html` |
-| `python tools/proof.py` | Draws the proof sheets in `docs/images/` |
-| `python tools/proof.py "Some text"` | Draws your own text in all four styles |
+| `python tools/proof.py` | Draws the proof sheets in `docs/images/` and the playground's icon |
+| `python tools/proof.py "Some text"` | Draws your own text in all four styles, in `docs/images/custom.png` |
 | `python -m pytest` | Runs the tests |
 | `python tools/similarity.py` | Scores how alike letters look, beside two other fonts |
 | `fontbakery check-universal fonts/ttf/*.ttf` | Checks the font files |
@@ -51,13 +49,16 @@ On Windows, activate with `.venv\Scripts\activate`.
 
 ## Changing a letter
 
-1. Edit it in `sources/`. For a shape that must read as one piece, use `outline()` with a single contour instead of joining parts.
-2. Build the fonts, then the pages, then run the tests. The snapshot test fails on purpose when a shape changes.
-3. **Look at it** at about 400 px in all four styles. Numbers miss things: one edit deleted the upper half of the curly braces, and only a look at the page caught it.
-4. Check bold most carefully. It is made by growing the outline, so narrow gaps close and thin tips turn into nubs.
-5. When it looks right, accept the new shape with `UPDATE_SNAPSHOT=1 python -m pytest`. In PowerShell, run `$env:UPDATE_SNAPSHOT=1` first, then `python -m pytest`, then `Remove-Item Env:UPDATE_SNAPSHOT`.
-6. If the lookalike scores changed, save them with `python tools/similarity.py --save`.
-7. Draw the proof sheets again, and add a line to `CHANGELOG.md`.
+1. Run `python tools/proof.py "Your letters"` and keep a copy of `docs/images/custom.png` as the "before" picture. The next run overwrites it, and git ignores it.
+2. Edit the letter in `sources/`. For a shape that must read as one piece, use `outline()` with a single contour instead of joining parts. `0 % © ® ™ °` have their own bold drawings, so change those too.
+3. Build the fonts, then the pages, then run the tests. Two of them can fail because of your change:
+   - **Snapshot:** a letter's width, edges or number of outlines changed. This is expected. It doesn't notice smaller changes, so a pass doesn't mean nothing moved.
+   - **Lookalikes:** two letters became more alike. Try to redraw before accepting it.
+4. **Look at it.** Open `tester/index.html`, zoom in until the letter is about 400 px tall, and check all four styles. Numbers miss things: one edit deleted the upper half of the curly braces, and only a look at the page caught it.
+5. Check bold most carefully. Most bold letters are made by growing the outline, so narrow gaps close and thin tips turn into nubs.
+6. When it looks right, accept the new shape with `UPDATE_SNAPSHOT=1 python -m pytest`. In PowerShell, run `$env:UPDATE_SNAPSHOT=1` first, then `python -m pytest`, then `Remove-Item Env:UPDATE_SNAPSHOT`.
+7. If the lookalike scores changed, save them with `python tools/similarity.py --save`. If a pair became more alike, say so in the pull request, because saving stops the test from flagging it.
+8. Draw the proof sheets again.
 
 The published fonts are built on a Mac. Other systems may round some points differently, so if the test that compares fonts with their sources fails for you, say so in the pull request.
 
