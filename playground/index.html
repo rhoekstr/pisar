@@ -113,7 +113,9 @@ mark{background:#f0beb4;color:var(--ink);border-radius:2px;padding:0 1px}
 .game canvas{display:block;width:100%;height:170px;background:#fff;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .letters{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:16px 0}
 .letters button{min-height:64px;padding:4px 0;border:2px solid var(--ink);border-radius:4px;background:var(--sheet);color:inherit;font:14px/1.2 system-ui,sans-serif;touch-action:manipulation}
-.letters b{display:block;font-size:24px;font-weight:400}.game:not(.ready) .letters{opacity:.6}
+.letters b{display:block;font-size:24px;font-weight:400}.game:not(.ready,.answered) :is(.letters,#replay){opacity:.6}
+.letters .yes{background:var(--ink);color:var(--bg)}.letters .no{border:2px dashed var(--accent);color:var(--accent)}
+#verdict{min-height:1.55em;margin:12px 0;font-weight:700}.game:not(.answered) #next{visibility:hidden}
 #playOut .go{margin-bottom:22px}
 .caught{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:10px 0 24px}
 .caught li{width:64px;height:78px;padding-top:4px;text-align:center;border:1px solid var(--line);border-radius:4px;background:var(--sheet);font-size:14px;line-height:1.2}
@@ -148,7 +150,7 @@ mark{background:#f0beb4;color:var(--ink);border-radius:2px;padding:0 1px}
 .book article{grid-template-columns:minmax(0,1fr)}.book .leaf{border-left:0;border-top:1px solid var(--line);background:none}.again:not([hidden]){display:flex}
 }
 @media(forced-colors:active){
-body{background-image:none}.key input:checked+b,[aria-pressed=true]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+body{background-image:none}.key input:checked+b,[aria-pressed=true],.letters .yes{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
 input[type=range]{appearance:auto}
 }
 @media (prefers-reduced-motion:reduce){#struck{display:none}.book.turn .leaf{animation:none}}
@@ -187,11 +189,11 @@ input[type=range]{appearance:auto}
 <div class="rule"></div>
 <section class="band"><div class="in">
 <h2>Catch the letter</h2>
-<p>A letter shows for a split second. Press or type the one you saw, capitals and all, and guess if you aren't sure. The game uses the fonts on your sheets, in regular and in mixed order, and tells you at the end which font was which.</p>
-<div class="setup" style="max-width:300px"><label for="level">Speed<select id="level"></select></label></div>
+<p>A letter shows for a split second. Press or type the one you saw, capitals and all, and guess if you aren't sure. You find out right away. Replay shows the same letter again, but only answers from the first look score. Every game picks new letters. It uses the fonts on your sheets, in regular and in mixed order, and tells you at the end which font was which.</p>
+<div class="setup" style="max-width:500px"><label for="level">Speed<select id="level"></select></label><label for="turns">Turns<select id="turns"><option>12<option selected>24<option>36<option>48<option>60</select></label></div>
 <div class="go"><button class="push" id="playGo" type="button">Start</button></div>
-<p class="status" id="playStatus" role="status"></p>
-<div class="game" id="game" role="group" aria-label="Catch the letter" tabindex="-1" hidden><canvas id="stage" role="img" aria-label="A letter flashes here"></canvas><div class="letters" id="letters"></div></div>
+<p class="status" id="playStatus" role="status" tabindex="-1"></p>
+<div class="game" id="game" role="group" aria-label="Catch the letter" tabindex="-1" hidden><canvas id="stage" role="img" aria-label="A letter flashes here"></canvas><p id="verdict" role="status"></p><div class="go"><button class="push" id="replay" type="button">Replay</button><button class="push" id="next" type="button" aria-describedby="verdict">Next</button></div><div class="letters" id="letters"></div></div>
 <div id="playOut"></div>
 <p class="note">This is a game, not a study. Practice, tiredness, your screen and how well you know a font all change the score. Scores stay in this browser.</p>
 </div></section>
@@ -542,25 +544,31 @@ $('ocrSweep').onclick=()=>run(async(w,text,fonts,style)=>{
 for(const id of ['ocrSize','ocrBlur'])($(id).oninput=()=>{$(id+'Out').textContent=$(id).value})();
 
 // ---- catch the letter
-const CATCH=[['I','capital i'],['l','small L'],['1','one'],['i','small i'],['j','small j'],['O','capital o'],['0','zero'],['B','capital b'],['8','eight'],['S','capital s'],['5','five'],['Z','capital z'],['2','two'],['c','small c'],['e','small e'],['a','small a']];
+// Letters that look alike, in fours. A game gets two sets from each row. No set has a letter whose capital and small forms differ only in size.
+const ALIKE=[['Il1i','O0QD','B83R','S5Z2'],['acde','mnru','vwxy','6Gbh','gpq9','jft7','EFTL','MNHK']];
+const DIGITS=['zero','one','two','three','four','five','six','seven','eight','nine'];
+const spoken=ch=>DIGITS[ch]||`${ch<'a'?'capital':'small'} ${ch.toLowerCase().replace('l','L')}`;
 // name: [milliseconds on screen, height of a small x in pixels]
-const LEVELS={Gentle:[200,22],Quick:[100,14],Blink:[50,9]},PER_FONT=12;
+const LEVELS={Gentle:[200,22],Quick:[100,14],Blink:[50,9]};
 for(const [name,[ms]] of Object.entries(LEVELS))$('level').append(el('option',{value:name,textContent:`${name}, ${ms/1000} seconds`,selected:name==='Quick'}));
-for(const [ch,name] of CATCH){const b=el('button',{type:'button',ariaLabel:name},el('b',{textContent:ch}),name);b.onclick=()=>game?.answer?.(ch);$('letters').append(b)}
 const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms)),frame=()=>new Promise(requestAnimationFrame);
 let game;
+// Some display fonts draw capitals in place of small letters
+const onlyCaps=f=>{ctx.font=cssFont(f,100,{});const[a,b]=['a','A'].map(ch=>ctx.measureText(ch));return a.width===b.width&&a.actualBoundingBoxAscent===b.actualBoundingBoxAscent};
+// An empty stage at the screen's own resolution
+function stage(){const s=$('stage'),k=devicePixelRatio||1,w=s.width=s.clientWidth*k,h=s.height=s.clientHeight*k;return{c:s.getContext('2d'),k,w,h}}
+function put({f,ch},x,{c,k,w,h}=stage()){c.fillStyle='#000';c.textAlign='center';c.font=cssFont(f,x*k/xHeight(f),{});c.fillText(ch,w/2,h/2+x*k*.6)}
 // Show one letter, cover it with scribble so no afterimage helps, and return how long it was really on screen.
 // Always in regular, because not every font has a real bold or italic. Returns nothing if the game was stopped.
-async function flash({f,ch},ms,x,me){
- const canvas=$('stage'),k=devicePixelRatio||1,w=canvas.width=canvas.clientWidth*k,h=canvas.height=canvas.clientHeight*k,c=canvas.getContext('2d');
- const clear=()=>c.clearRect(0,0,w,h),size=x*k;
+async function flash(round,ms,x,me){
+ const {c,k,w,h}=stage(),clear=()=>c.clearRect(0,0,w,h),size=x*k;
  c.strokeStyle='#26211d';c.lineWidth=2*k;c.beginPath();
  for(const s of [-1,1]){c.moveTo(w/2+s*60*k,h/2);c.lineTo(w/2+s*80*k,h/2)}
  c.stroke();await wait(600);
  const start=await frame();
  if(game!==me)return;
- clear();c.fillStyle='#000';c.textAlign='center';c.font=cssFont(f,size/xHeight(f),{});c.fillText(ch,w/2,h/2+size*.6);
+ clear();put(round,x,{c,k,w,h});
  let now;do now=await frame();while(now-start<ms-4);
  if(game!==me)return;
  clear();c.lineWidth=size*.18;c.beginPath();
@@ -571,52 +579,73 @@ async function flash({f,ch},ms,x,me){
  return now-start;
 }
 function stop(message){
- game=null;if($('game').contains(document.activeElement))$('playGo').focus({preventScroll:true});
- $('game').hidden=true;$('game').classList.remove('ready');$('playGo').textContent='Start';$('playStatus').textContent=message}
-$('playGo').onclick=async()=>{
+ game=null;if($('game').contains(document.activeElement))$('playStatus').focus({preventScroll:true});// not the button, or a second Enter would wipe the results
+ $('game').hidden=true;$('game').classList.remove('ready','answered');$('playGo').textContent='Start';$('playStatus').textContent=message}
+$('playGo').onclick=async e=>{
+ if(e.detail>1)return;// a double click
  if(game)return stop('Stopped. That game was not counted.');
  const level=$('level').value,[ms,x]=LEVELS[level],done=[];
  const fonts=[...new Set(state.slots.map(s=>s.f))].map(font);
- // every font gets the same letters, so none has an easier set
- const letters=shuffle(CATCH.map(c=>c[0]).filter(ch=>!fonts.some(f=>lacks(f,ch)))).slice(0,PER_FONT);
- if(!letters.length){$('playStatus').textContent="These fonts have none of the game's letters in common.";return}
- const rounds=shuffle(fonts.flatMap(f=>letters.map(ch=>({f,ch})))),me=game={};
+ const sets=ALIKE.flatMap(row=>shuffle(row.map(set=>[...set].filter(ch=>!fonts.some(f=>lacks(f,ch)||ch>='a'&&onlyCaps(f)))).filter(set=>set.length>1)).slice(0,2)),keys=sets.flat();
+ if(!keys.length){$('playStatus').textContent="These fonts have none of the game's letters in common.";return}
+ // every font gets the same letters, so none has an easier game. No letter is used again until every key has been used once
+ const letters=[],each=$('turns').value/fonts.length;while(letters.length<each)letters.push(...shuffle([...keys]));
+ letters.length=each;
+ const rounds=shuffle(fonts.flatMap(f=>letters.map(ch=>({f,ch})))),me=game={keys};
+ const show=(name,on)=>$('game').classList.toggle(name,on),tell=text=>{$('verdict').textContent=text};
+ // wait for a key, "replay" or "next"
+ const pressed=()=>new Promise(ok=>{me.press=a=>{me.press=null;ok(a)}});
+ $('letters').replaceChildren(...keys.map(ch=>{const b=el('button',{type:'button',ariaLabel:spoken(ch)},el('b',{textContent:ch}),spoken(ch));b.onclick=()=>answer(ch);return b}));
  $('playOut').replaceChildren();$('playStatus').textContent='Get ready.';$('playGo').textContent='Stop';$('game').hidden=false;$('game').focus({preventScroll:true});$('game').scrollIntoView({block:'nearest'});
  while(rounds.length){
   const round=rounds.pop();
-  $('playStatus').textContent=`Letter ${done.length+1} of ${done.length+rounds.length+1}`;
+  const count=n=>{$('playStatus').textContent=`Letter ${n} of ${n+rounds.length}. ${done.filter(caught).length} right so far.`};
+  count(done.length+1);tell('');
   round.shown=await flash(round,ms,x,me);
   if(game!==me)return;
   // a busy computer or a hidden tab can leave a letter up too long: try it once more later, then leave it out
   if(round.shown>ms+40){if(!round.again){round.again=true;rounds.unshift(round)}continue}
-  $('game').classList.add('ready');
-  round.saw=await new Promise(ok=>{me.answer=ok});me.answer=null;
-  $('game').classList.remove('ready');
-  if(game!==me)return;
-  done.push(round);
+  show('ready',true);tell('Which letter was it?');
+  while((round.saw=await pressed())==='replay'){round.replayed=true;show('ready',false);await flash(round,ms,x,me);if(game!==me)return;show('ready',true)}
+  show('ready',false);show('answered',true);done.push(round);count(done.length);
+  const right=round.saw===round.ch,mark=on=>keys.forEach((ch,i)=>{$('letters').children[i].className=on&&ch===round.ch?'yes':on&&ch===round.saw?'no':''});
+  mark(true);put(round,x);tell(right?`Right, ${spoken(round.ch)}.${round.replayed?" It doesn't score after a replay.":''}`:`It was ${spoken(round.ch)}. You chose ${spoken(round.saw)}.`);
+  $('next').textContent=rounds.length?'Next':'See results';$('next').focus({preventScroll:true});
+  // Next pressed during a replay counts as soon as the replay ends
+  while(!me.next&&await pressed()==='replay'){await flash(round,ms,x,me);if(game!==me)return;put(round,x)}
+  me.next=false;mark(false);show('answered',false);$('game').focus({preventScroll:true});
  }
  stop(done.length?'Done.':"This device couldn't show the letters that briefly. Try a slower speed.");
- if(done.length)report(level,fonts,done);
+ if(done.length)report(level,fonts,keys,done,letters.length*fonts.length-done.length);
 };
-$('game').onkeydown=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&CATCH.some(c=>c[0]===e.key)){e.preventDefault();game?.answer?.(e.key)}};
-const SCORES='pisar-catch';
+// Only an answer from the first look scores
+const caught=r=>r.saw===r.ch&&!r.replayed;
+const answer=ch=>{if($('game').classList.contains('ready'))game?.press?.(ch)};
+$('replay').onclick=()=>game?.press?.('replay');
+$('next').onclick=()=>{if(game?.press)game.press('next');else if(game)game.next=true};
+$('game').onkeydown=e=>{
+ if(e.key===' '&&e.target===e.currentTarget)e.preventDefault();// or the page scrolls
+ if(e.ctrlKey||e.metaKey||e.altKey||e.key.length>1||e.key===' ')return;
+ if(game?.keys.includes(e.key)){e.preventDefault();answer(e.key)}
+ else if($('game').classList.contains('ready'))$('verdict').textContent=`${e.key} isn't one of the choices. Which letter was it?`};
+const SCORES='pisar-catch-2';// the first version drew from different letters, so its scores are kept apart
 const scores=()=>{try{return JSON.parse(localStorage.getItem(SCORES))||{}}catch{return{}}};
-function report(level,fonts,done){
+function report(level,fonts,keys,done,skipped){
  const all=scores(),sums=all[level]??={},lines=[],tally=[];
  const parts=fonts.map(f=>{
-  const mine=CATCH.map(([ch])=>done.find(r=>r.f===f&&r.ch===ch)).filter(Boolean),right=mine.filter(r=>r.saw===r.ch).length,missed=mine.filter(r=>r.saw!==r.ch).map(r=>`${r.ch} seen as ${r.saw}`);
-  tally.push(`${f.name}: ${right} of ${mine.length}`);lines.push(tally.at(-1)+(missed.length?` (${missed.join(', ')})`:''));
+  const mine=done.filter(r=>r.f===f).sort((a,b)=>keys.indexOf(a.ch)-keys.indexOf(b.ch)),right=mine.filter(caught).length,late=mine.filter(r=>r.saw===r.ch).length-right,missed=mine.filter(r=>r.saw!==r.ch).map(r=>`${r.ch} seen as ${r.saw}`);
+  tally.push(`${f.name}: ${right} of ${mine.length}${late?`, and ${late} after a replay`:''}`);lines.push(tally.at(-1)+(missed.length?` (${missed.join(', ')})`:''));
   if(!f.id.startsWith('own')){const s=sums[f.id]??=[0,0];s[0]+=right;s[1]+=mine.length}
   const s=sums[f.id];
-  return el('div',{},el('div',{className:'name',textContent:f.name}),el('p',{textContent:`${right} of ${mine.length} right.`}),
-   el('ul',{className:'caught'},...mine.map(r=>{const b=el('b',{textContent:r.ch});b.style.font=cssFont(f,22/xHeight(f),{});b.style.lineHeight='48px';return el('li',{className:r.saw===r.ch?'':'miss'},b,r.saw===r.ch?'right':`saw ${r.saw}`)})),
+  return el('div',{},el('div',{className:'name',textContent:f.name}),el('p',{textContent:`${right} of ${mine.length} right${late?`, and ${late} more after a replay`:''}.`}),
+   el('ul',{className:'caught'},...mine.map(r=>{const b=el('b',{textContent:r.ch});b.style.font=cssFont(f,22/xHeight(f),{});b.style.lineHeight='48px';return el('li',{className:r.saw===r.ch?'':'miss'},b,caught(r)?'right':r.saw===r.ch?'replayed':`saw ${r.saw}`)})),
    s?.[1]>mine.length?el('p',{textContent:`All your ${level} games: ${s[0]} of ${s[1]}, or ${Math.round(100*s[0]/s[1])}%.`}):'');
  });
  try{localStorage.setItem(SCORES,JSON.stringify(all))}catch{}
  const copy=el('button',{type:'button',className:'push',textContent:'Copy my results'}),forget=el('button',{type:'button',className:'push',textContent:'Clear my scores'});
  copy.onclick=async()=>{try{await navigator.clipboard.writeText([`Pisar playground, Catch the letter, ${level}`,...lines].join('\n'));copy.textContent='Copied'}catch{copy.textContent="Your browser didn't allow copying"}};
- forget.onclick=()=>{try{localStorage.removeItem(SCORES)}catch{}forget.textContent='Scores cleared'};
- $('playOut').replaceChildren(result('cols',fonts,...parts),el('p',{textContent:`Letters were on screen for about ${(done.reduce((t,r)=>t+r.shown,0)/done.length/1000).toFixed(2)} seconds. ${PER_FONT} letters per font is a small sample, so a gap of two or three is often luck. Play a few more times to see if it holds.`}),el('div',{className:'go'},copy,forget));
+ forget.onclick=()=>{try{localStorage.removeItem(SCORES);localStorage.removeItem('pisar-catch')}catch{}forget.textContent='Scores cleared'};
+ $('playOut').replaceChildren(result('cols',fonts,...parts),el('p',{textContent:`Letters were on screen for about ${(done.reduce((t,r)=>t+r.shown,0)/done.length/1000).toFixed(2)} seconds. ${skipped?`${skipped} stayed up too long on this device, so the game left ${skipped>1?'them':'it'} out. `:''}One game is a small sample, so a small gap is often luck. Play a few more times to see if it holds.`}),el('div',{className:'go'},copy,forget));
  $('playGo').textContent='Play again';$('playStatus').textContent=`Done. ${tally.join('. ')}.`;
 }
 

@@ -18,7 +18,7 @@
 - Font playground added: a typewriter-themed page for comparing fonts side by side, with blur, lookalike scores, a computer reading test and short lessons. The test uses our own copy of Tesseract.js in `playground/tesseract/`, so the page contacts no other site.
 - The playground now looks like the [project page](https://awrylabs.com/pisar.html): heavy off-white paper and typewriter marks. Its header and footer follow the other awryLabs apps: the name, an awryLabs link, and links to the project page, privacy page and source.
 - You now type directly on the playground's sheets, and the separate text box is gone. Its controls take less room.
-- **Catch the letter**, a game in the playground: a letter flashes, you say what it was, and you see which letters you mixed up in each font. Scores stay in the browser.
+- **Catch the letter**, a game in the playground: a letter flashes, you say what it was, and you find out right away. Choose 12 to 60 turns, replay a letter, and get a new random set of letters each game. The results show which letters you mixed up in each font. Scores stay in the browser.
 - **A small book of letters** replaces the playground's history lessons: six spreads with real pages, from Gutenberg to a 1929 reading machine.
 - Contributor guide added in `CONTRIBUTING.md`.
 - The README's pictures show the current letters on off-white, and `tools/proof.py` now draws them.
