@@ -1,6 +1,6 @@
 # Text recognition program
 
-Unchanged copies of Tesseract.js, used by the playground's reading test. They are here so the page never contacts another company's server. Licences are in `LICENSES.txt`.
+Unchanged copies of Tesseract.js, used by the playground's reading test. They are here so the page loads nothing from any other site. Licences are in `LICENSES.txt`.
 
 | File | npm package and folder | SHA-256 |
 |---|---|---|

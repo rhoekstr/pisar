@@ -1,4 +1,4 @@
-"""Render proof sheets to docs/images: python tools/proof.py ["Your own text"]
+"""Render proof sheets to docs/images, and the playground's icon: python tools/proof.py ["Your own text"]
 
 With text, writes docs/images/custom.png showing it in all four styles. Look at the pictures:
 several past bugs (half a curly brace missing, specks under the ampersand) passed every number.
@@ -37,15 +37,14 @@ def sheet(name, rows, width=1700, pad=30, calt=True):
     print(f"docs/images/{name}.png")
 
 
-def icon(size=180):
+def icon():
     """The playground's icon: a white Old English P on typewriter red."""
-    image = Image.new("RGB", (size * SCALE, size * SCALE), "#b5122a")
-    font = ImageFont.truetype(str(next((ROOT / "fonts/ttf").glob("*-Bold.ttf"))), int(size * SCALE * 1.02))
-    center = (size * SCALE // 2, size * SCALE // 2)
+    side = 180 * SCALE
+    image = Image.new("RGB", (side, side), "#b5122a")
+    font = ImageFont.truetype(str(next((ROOT / "fonts/ttf").glob("*-Bold.ttf"))), int(side * 1.02))
     left, top, right, bottom = font.getbbox("P")
-    ImageDraw.Draw(image).text(
-        (center[0] - (left + right) / 2, center[1] - (top + bottom) / 2), "P", font=font, fill="white"
-    )
+    xy = (side - left - right) / 2, (side - top - bottom) / 2
+    ImageDraw.Draw(image).text(xy, "P", font=font, fill="white")
     image.reduce(SCALE).save(ROOT / "playground/icon.png")
     print("playground/icon.png")
 

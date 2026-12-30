@@ -114,6 +114,13 @@ def test_pages_load_nothing_from_other_sites(page):
     assert "jsdelivr" not in html
 
 
+def test_reading_program_uses_our_own_files():
+    """Without these options Tesseract.js fetches its files from jsDelivr."""
+    html = (ROOT / "playground/index.html").read_text(encoding="utf-8")
+    for option in ("src:OCR+", "workerPath:OCR+", "corePath:OCR+", "langPath:'tesseract'", "const OCR='tesseract/'"):
+        assert option in html, option
+
+
 def test_reading_program_is_unchanged():
     """The files match the checksums recorded beside them."""
     folder = ROOT / "playground/tesseract"

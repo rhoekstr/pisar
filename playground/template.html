@@ -29,7 +29,11 @@ p{max-width:66ch;margin:0 0 1em}a{color:var(--accent)}
 label{display:block}
 select,textarea,input[type=range]{width:100%;font-family:inherit;font-size:17px}
 select,textarea{padding:10px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);height:44px;text-overflow:ellipsis}
-input[type=range]{height:44px;accent-color:currentColor}
+input[type=range]{height:44px;margin:0;appearance:none;background:none;color:inherit}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 60%,transparent)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:currentColor}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 60%,transparent)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:currentColor}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 button{font:inherit;cursor:pointer}
 .push{min-height:48px;padding:10px 20px;border:0;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:700}
@@ -91,11 +95,12 @@ mark{background:#ff97a3;color:#17120f;border-radius:2px;padding:0 1px}
 .cell{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:10px;align-items:center}
 
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 30px}
-.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px 44px}
-.lessons article{display:flex;flex-direction:column;align-items:flex-start;border-top:4px double var(--ink);padding-top:16px}
-.lessons .push{margin:auto 0 14px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 44px}
+.lessons article{display:grid;grid-row:span 4;grid-template-rows:subgrid;justify-items:start;margin-bottom:36px;border-top:4px double var(--ink);padding-top:16px}
+.lessons .push{margin:0 0 14px}
 footer{border-top:4px double var(--ink)}
 @media(max-width:700px){
+.lessons article{display:block}
 .paper{margin-inline:6px;padding-inline:16px}.cols,.typing{grid-template-columns:minmax(0,1fr)}
 .paper .cols>div+div{margin-top:22px;border-top:var(--rule);padding-top:18px}.paper .cols>div+div::before{content:none}
 .sizes>div{gap:10px;grid-template-columns:3em repeat(var(--n,2),minmax(0,1fr))}.sizes .name{font-size:14px;hyphens:auto;overflow-wrap:break-word}.cell{grid-template-columns:minmax(0,1fr);gap:2px}.key{width:66px}
@@ -359,7 +364,7 @@ function look(){
 }
 
 // ---- what a computer sees
-const OCR=new URL('tesseract/',location).href;  // our own copy, so nothing is fetched from another site
+const OCR='tesseract/';  // our own copy, so nothing is fetched from another site
 const READ={random:()=>'Il1O0 B8S5Z rnmcl 1lI0O\n5S8Bb dqpg9 6Gvyu nceoa\nOI0l1 8B2Zz mrnvw 9gqji',words:()=>'The night train leaves at nine.\nBring warm gloves, a map and soup.\nFifty small birds sat on the wire.',own:()=>wrap([...state.text].slice(0,200).join(''))};
 const wrap=t=>t.split('\n').flatMap(l=>l.match(/.{1,38}(\s|$)|\S{38}/g)||[]).map(l=>l.trim()).filter(Boolean).join('\n');
 let worker;
@@ -369,7 +374,7 @@ function reader(){
   if(!window.Tesseract)await new Promise((ok,no)=>{const s=el('script',{src:OCR+'tesseract.min.js'});s.onload=ok;s.onerror=()=>{s.remove();no(Error('download'))};document.head.append(s)});
   const logger=m=>{if(m.status!=='recognizing text'){tell('Getting the program ready...');$('ocrBar').value=m.progress}};
   // a failed language download is only reported to errorHandler; the promise from createWorker never settles
-  const w=await new Promise((ok,no)=>{Tesseract.createWorker('eng',1,{logger,errorHandler:no,workerPath:OCR+'worker.min.js',corePath:OCR+'tesseract-core-simd-lstm.wasm.js',langPath:OCR.slice(0,-1),workerBlobURL:false,cacheMethod:'none'}).then(ok,no)});
+  const w=await new Promise((ok,no)=>{Tesseract.createWorker('eng',1,{logger,errorHandler:no,workerPath:OCR+'worker.min.js',corePath:OCR+'tesseract-core-simd-lstm.wasm.js',langPath:'tesseract',workerBlobURL:false,cacheMethod:'none'}).then(ok,no)});
   await w.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'150'});return w;
  })().catch(e=>{worker=null;throw e});
 }

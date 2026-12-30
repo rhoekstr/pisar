@@ -4,7 +4,6 @@ name: Publish the playground
 on:
   push:
     branches: [main]
-    paths: ['playground/**', '.github/workflows/publish.yml']
   workflow_dispatch:
 
 permissions:
@@ -16,7 +15,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest  # the fonts are built on a Mac, and other machines may round differently
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
