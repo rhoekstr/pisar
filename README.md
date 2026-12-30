@@ -7,7 +7,7 @@ Pisar is an original typeface for interfaces, with a Franklin Gothic build and O
 ![Sample](docs/images/interface-sample.png)
 
 - **Try it:** open `tester/index.html` in a browser.
-- **Compare it:** open `playground/index.html` to put Pisar beside other fonts, blur them, see what a computer reads and try short lessons about type.
+- **Compare it:** open `playground/index.html` to put Pisar beside other fonts, blur them, see what a computer reads and try short lessons about type. The reading test needs a web server: run `python -m http.server` in this folder, then open `http://localhost:8000/playground/`.
 - **Install it:** the files are in `fonts/ttf`. Web versions are in `fonts/webfonts`.
 - **Change it:** start with `CLAUDE.md` for commands and `docs/PRD.md` for the design.
 

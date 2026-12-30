@@ -226,7 +226,7 @@ Robert asked on 2026-12-29 for an interactive page for testing, comparing and le
 
 - **Compare:** up to four sheets, each with its own font and spacing. Pisar, Libre Franklin and Atkinson Hyperlegible Next are included. Other fonts come from the visitor's computer, or from a file they open, which never leaves it.
 - **Lookalikes:** the method of `tools/similarity.py` in the browser. Scores differ by up to about half a point because it works at a lower resolution.
-- **What a computer sees:** Tesseract.js 7.0.0, loaded from jsDelivr only when someone presses a button, about 5 MB. It is framed as a test of computers, never of people, and names some of the fonts Tesseract was trained on.
+- **What a computer sees:** Tesseract.js 7.0.0, loaded only when someone presses a button, about 5 MB. Robert decided on 2026-12-29 to keep our own copy in `playground/tesseract/`, so visitors' browsers never contact another company. The test doesn't run on a page opened from disk, because browsers block it there. It is framed as a test of computers, never of people, and names some of the fonts Tesseract was trained on.
 - **Lessons:** every research claim links to its source. Check the paper before changing one.
 - **Theme:** the typewriter stays around the samples. The worn ribbon is an effect that starts off.
 - Add Pisar Fixed when its shapes are approved.

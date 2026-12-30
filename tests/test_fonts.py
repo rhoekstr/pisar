@@ -4,8 +4,10 @@ Glyph shapes are pinned in tests/glyph_snapshot.json. When you change a glyph on
 the proof sheets, then run: UPDATE_SNAPSHOT=1 python -m pytest
 """
 
+import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -102,6 +104,23 @@ def test_license_allows_embedding(style):
 @each_style
 def test_fonts_match_the_sources(style, tmp_path):
     assert build.build(style, tmp_path).read_bytes() == PATHS[style].read_bytes(), "run sources/build.py"
+
+
+@pytest.mark.parametrize("page", build_tester.PAGES)
+def test_pages_load_nothing_from_other_sites(page):
+    html = (ROOT / page / "index.html").read_text(encoding="utf-8")
+    assert not re.search(r"""(?:src=|src:|url\(|fetch\(|import\(|@import)\s*["'`]?(?:https?:)?//""", html)
+    assert not re.search(r"<link[^>]+(?:stylesheet|preload|icon)[^>]+//", html)
+    assert "jsdelivr" not in html
+
+
+def test_reading_program_is_unchanged():
+    """The files match the checksums recorded beside them."""
+    folder = ROOT / "playground/tesseract"
+    recorded = re.findall(r"^\| `([^`]+)` \|.*\| `([0-9a-f]{64})` \|$", (folder / "README.md").read_text(), re.M)
+    assert len(recorded) == 4
+    for name, checksum in recorded:
+        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == checksum, name
 
 
 @pytest.mark.parametrize("page", build_tester.PAGES)

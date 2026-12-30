@@ -139,7 +139,7 @@ footer{border-top:4px double var(--ink)}
 <label for="ocrBlur">Blur in the picture: <output id="ocrBlurOut"></output> pixels<input type="range" id="ocrBlur" min="0" max="3" step="0.25" value="0"></label>
 </div>
 <div class="go"><button class="push" id="ocrRun" type="button">Read it</button><button class="push" id="ocrSweep" type="button">Try seven sizes</button></div>
-<p class="note" style="margin-top:14px">The first run downloads about 5 MB from jsDelivr, a public file host. The reading then happens in your browser. Your text and font files aren't sent anywhere.</p>
+<p class="note" style="margin-top:14px">The first run downloads about 5 MB from this site. The reading then happens in your browser. Your text and font files aren't sent anywhere.</p>
 <progress id="ocrBar" max="1" value="0" hidden></progress>
 <p class="status" id="ocrStatus" role="status"></p>
 <div id="computerOut"></div>
@@ -155,7 +155,7 @@ footer{border-top:4px double var(--ink)}
 
 <footer class="band"><div class="in">
 <p>Pisar is a draft, version 0.2. It hasn't been tested with low-vision readers, so nothing here shows that it helps them.</p>
-<p class="note">Pisar, Libre Franklin and Atkinson Hyperlegible Next are included under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Libre Franklin is Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Atkinson Hyperlegible Next is Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Other fonts are used from your computer and aren't part of this page. Text recognition is by <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>, under the Apache License 2.0.</p>
+<p class="note">Pisar, Libre Franklin and Atkinson Hyperlegible Next are included under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Libre Franklin is Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Atkinson Hyperlegible Next is Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Other fonts are used from your computer and aren't part of this page. Text recognition is by <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>, under the Apache License 2.0. The <a href="tesseract/LICENSES.txt">other licences</a> cover the libraries inside it.</p>
 </div></footer>
 
 <script>
@@ -350,17 +350,17 @@ function look(){
 }
 
 // ---- what a computer sees
-const CDN='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js',SRI='sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM';
+const OCR=new URL('tesseract/',location).href;  // our own copy, so nothing is fetched from another site
 const READ={random:()=>'Il1O0 B8S5Z rnmcl 1lI0O\n5S8Bb dqpg9 6Gvyu nceoa\nOI0l1 8B2Zz mrnvw 9gqji',words:()=>'The night train leaves at nine.\nBring warm gloves, a map and soup.\nFifty small birds sat on the wire.',own:()=>wrap([...state.text].slice(0,200).join(''))};
 const wrap=t=>t.split('\n').flatMap(l=>l.match(/.{1,38}(\s|$)|\S{38}/g)||[]).map(l=>l.trim()).filter(Boolean).join('\n');
 let worker;
 const tell=t=>{$('ocrStatus').textContent=t};
 function reader(){
  return worker??=(async()=>{
-  if(!window.Tesseract)await new Promise((ok,no)=>{const s=el('script',{src:CDN,integrity:SRI,crossOrigin:'anonymous'});s.onload=ok;s.onerror=()=>{s.remove();no(Error('download'))};document.head.append(s)});
+  if(!window.Tesseract)await new Promise((ok,no)=>{const s=el('script',{src:OCR+'tesseract.min.js'});s.onload=ok;s.onerror=()=>{s.remove();no(Error('download'))};document.head.append(s)});
   const logger=m=>{if(m.status!=='recognizing text'){tell('Getting the program ready...');$('ocrBar').value=m.progress}};
   // a failed language download is only reported to errorHandler; the promise from createWorker never settles
-  const w=await new Promise((ok,no)=>{Tesseract.createWorker('eng',1,{logger,errorHandler:no}).then(ok,no)});
+  const w=await new Promise((ok,no)=>{Tesseract.createWorker('eng',1,{logger,errorHandler:no,workerPath:OCR+'worker.min.js',corePath:OCR+'tesseract-core-simd-lstm.wasm.js',langPath:OCR.slice(0,-1),workerBlobURL:false,cacheMethod:'none'}).then(ok,no)});
   await w.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'150'});return w;
  })().catch(e=>{worker=null;throw e});
 }
@@ -410,6 +410,7 @@ function mixups(steps){
 }
 const meter=n=>{const i=el('i');i.style.width=n+'%';return el('span',{className:'bar'},i)};
 async function run(job){
+ if(location.protocol==='file:')return tell('This test needs the page to come from a website, because browsers block it on a page opened from your disk. Everything else here still works.');
  const text=READ[$('ocrText').value]();
  if(!text.trim())return tell('There is no text to read. Type some at the top of the page.');
  const fonts=state.slots.map(s=>font(s.f)),style={bold:state.bold,italic:state.italic};  // keys pressed during a run don't change it
