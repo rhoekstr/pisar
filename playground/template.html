@@ -38,7 +38,7 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;ba
 input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:currentColor}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 60%,transparent)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:currentColor}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}input[type=range]:focus-visible{outline-offset:-2px}
 button{font:inherit;cursor:pointer}
 .push{position:relative;border-radius:4px;isolation:isolate;min-height:48px;padding:10px 24px;border:0;background:linear-gradient(var(--ink) 0 0) center/calc(100% - 8px) calc(100% - 8px) no-repeat;color:var(--bg);font-weight:700}
 .push::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:4px;background:var(--ink)}.push:hover:enabled{text-decoration:underline;text-underline-offset:.25em}
@@ -61,12 +61,14 @@ footer{border-top:1px solid var(--line)}footer nav{display:flex;flex-wrap:wrap;g
 .paper .cols>div{position:relative;display:grid;grid-template:subgrid/minmax(0,1fr);grid-row:span 3;align-content:start}
 .paper .cols>div+div::before{content:"";position:absolute;inset:0 auto 0 -24px;border-left:var(--rule)}
 .paper select{font-size:15px;padding:6px 8px;background:var(--page);color:var(--mark);border:1px solid var(--mark)}
-.pick{display:flex;flex-wrap:wrap;gap:8px}.pick select{flex:3 1 170px}.pick select+select{flex:2 1 140px}
+.pick,.pick>span{display:flex;flex-wrap:wrap;gap:8px}.pick>select{flex:9 1 140px}.pick>span{flex:1 1 216px;flex-wrap:nowrap}
 .pick button{flex:none;width:44px;height:44px;border:1px solid var(--mark);border-radius:6px;background:none;color:inherit}
 .paper small{display:block;font-size:14px;line-height:1.4;min-height:1.4em;margin:8px 0;opacity:.85}
 /* the sample is also where you type */
-.sample{display:block;width:calc(100% + .3em);max-width:none;padding:.1em .15em;margin:0 -.15em;border:0;border-radius:3px;background:none;color:inherit;resize:none;overflow:hidden;overflow-wrap:anywhere}
-.paper :focus-visible{outline-color:var(--mark)}.sample:focus-visible{outline-width:1px}.sample::placeholder{color:inherit;opacity:.55}
+.sample{display:block;width:calc(100% + .3em);padding:.1em .15em;margin:0 -.15em;border:0;border-radius:3px;background:none;color:inherit;resize:none;overflow:hidden;overflow-wrap:anywhere}
+.paper :focus-visible{outline-color:var(--mark)}/* the ring goes around the sheet, because Blur would blur one around the text */
+.sample:focus-visible{outline:0}.paper .cols>div:has(.sample:focus-visible){outline:2px solid var(--mark);outline-offset:8px;border-radius:2px}
+.sample::placeholder{color:inherit;opacity:.8}
 .roller{position:relative;height:46px;background:linear-gradient(#5a5048,var(--ink) 45%,#151210);border-radius:8px}
 .roller::before,.roller::after{content:"";position:absolute;top:-7px;bottom:-7px;width:22px;border-radius:6px;background:repeating-linear-gradient(#2c2624 0 4px,#0b0908 4px 7px)}
 .roller::before{left:-10px}.roller::after{right:-10px}
@@ -77,8 +79,9 @@ footer{border-top:1px solid var(--line)}footer nav{display:flex;flex-wrap:wrap;g
 .key input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .key b{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#5a5048,var(--ink) 62%);color:var(--sheet);font:700 20px/1 var(--typed);box-shadow:0 0 0 3px #d9cfbd,0 0 0 4px #26211d80,0 var(--drop,6px) 0 4px #7d7265}
 .key input:checked+b,.key:active b{--drop:2px;background:var(--sheet);color:var(--accent);transform:translateY(4px)}
-.key input:focus-visible+b{outline:3px solid var(--accent);outline-offset:6px}
+.key:focus-visible{outline:0}:is(.key input:focus-visible+b,.key:focus-visible b){outline:3px solid var(--accent);outline-offset:6px}
 .dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:4px 28px}
+.dials select{margin-bottom:10px}
 .status{margin:14px 0 .6em;font-weight:700}.status:empty{margin:0}
 
 .pairs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
@@ -114,7 +117,7 @@ mark{background:#f0beb4;color:var(--ink);border-radius:2px;padding:0 1px}
 @media(max-width:700px){
 .paper{margin-inline:6px;padding-inline:16px}.cols{grid-template-columns:minmax(0,1fr)}
 .paper .cols>div+div{margin-top:22px;border-top:var(--rule);padding-top:18px}.paper .cols>div+div::before{content:none}
-.sizes>div{gap:10px;grid-template-columns:3em repeat(var(--n,2),minmax(0,1fr))}.sizes .name{font-size:14px;hyphens:auto;overflow-wrap:break-word}.cell{grid-template-columns:minmax(0,1fr);gap:2px}.key{width:66px}
+.sizes>div{gap:10px;grid-template-columns:3em repeat(var(--n,2),minmax(0,1fr))}.sizes .name{font-size:14px;hyphens:auto;overflow-wrap:break-word}.cell{grid-template-columns:minmax(0,1fr);gap:2px}
 }
 @media(forced-colors:active){
 body{background-image:none}.key input:checked+b,[aria-pressed=true]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
@@ -248,7 +251,7 @@ function strike(ch){
  const s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start();
 }
 
-for(const [id,cap,label] of KEYS){const box=el('input',{type:'checkbox',id:'k-'+id});box.onchange=()=>{state[id]=box.checked;render()};$('keys').append(el('label',{className:'key'},box,el('b',{textContent:cap,ariaHidden:'true'}),label))}
+for(const [id,cap,label] of KEYS){const box=el('input',{type:'checkbox',id:'k-'+id});box.onchange=()=>{state[id]=box.checked;paint();look();save()};$('keys').append(el('label',{className:'key'},box,el('b',{textContent:cap,ariaHidden:'true'}),label))}
 const press=(cap,label,run)=>{const b=el('button',{type:'button',className:'key'},el('b',{textContent:cap,ariaHidden:'true'}),label);b.onclick=run;$('actions').append(b)};
 press('+','Add a sheet',()=>{if(state.slots.length>3)return say('Four sheets is the most that fit.');const used=state.slots.map(s=>s.f);state.slots.push({f:(FONTS.find(f=>!f.missing&&!used.includes(f.id))||FONTS[0]).id,sp:'normal'});render()});
 press('^','Open a font file',()=>$('file').click());
@@ -287,12 +290,11 @@ function sheets(){
   pick.id='font'+i;pick.ariaLabel=`Font on sheet ${i+1}`;pick.onchange=()=>{slot.f=pick.value;render()};
   space.id='space'+i;space.ariaLabel=`Spacing on sheet ${i+1}`;for(const k in SPACING)space.append(el('option',{value:k,textContent:SPACING[k][0],selected:k===slot.sp}));
   space.onchange=()=>{slot.sp=space.value;render()};
-  const row=el('div',{className:'pick'},pick);
-  if(state.slots.length>1){const x=el('button',{type:'button',id:'drop'+i,textContent:'x',ariaLabel:`Remove sheet ${i+1}`});x.onclick=()=>{state.slots.splice(i,1);render()};row.append(x)}
-  pick.after(space);
+  const more=el('span',{},space);
+  if(state.slots.length>1){const x=el('button',{type:'button',id:'drop'+i,textContent:'x',ariaLabel:`Remove sheet ${i+1}`});x.onclick=()=>{state.slots.splice(i,1);render()};more.append(x)}
   const type=el('textarea',{id:'type'+i,className:'sample',rows:1,placeholder:'Type here',spellcheck:false,autocomplete:'off',autocapitalize:'off',ariaLabel:`Text on sheet ${i+1}, shared by every sheet`});
   type.oninput=e=>{state.text=type.value;$('preset').value='';paint();save();if(e.data?.trim())strike([...e.data].pop())};
-  return el('div',{},row,el('small'),type);
+  return el('div',{},el('div',{className:'pick'},pick,more),el('small'),type);
  }));
 }
 // Make each sheet as tall as its text
@@ -317,11 +319,14 @@ function render(){
  for(const [id] of KEYS)$('k-'+id).checked=state[id];
  for(const id of ['size','lead','blur','ink'])$(id).value=state[id];
  $('preset').value=PRESETS.find(p=>p[1]===state.text)?.[0]||'';
- const focus=document.activeElement?.id;sheets();if(focus)($(focus)||$('font0')).focus();
- paint();look();save();
+ // the new sheets are empty until paint(), so keep the page from jumping
+ const focus=document.activeElement?.id,top=scrollY;
+ sheets();paint();
+ if(focus)($(focus)||$('font0')).focus({preventScroll:true});
+ scrollTo(0,top);look();save();
 }
 $('preset').append(el('option',{value:'',textContent:'Your own text'}),...PRESETS.map(p=>el('option',{textContent:p[0],value:p[0]})));
-$('preset').onchange=e=>{const p=PRESETS.find(p=>p[0]===e.target.value);if(p){state.text=p[1];render()}};
+$('preset').onchange=e=>{const p=PRESETS.find(p=>p[0]===e.target.value);if(p){state.text=p[1];paint();save()}};
 addEventListener('resize',fit);
 for(const id of ['size','lead','blur'])$(id).oninput=e=>{state[id]=+e.target.value;paint();save()};
 $('ink').onchange=e=>{state.ink=e.target.value;paint();save()};
