@@ -1,4 +1,4 @@
-"""Build tester/index.html and playground/index.html, with the fonts inside each page: python tools/build_tester.py"""
+"""Build tester/, playground/ and playground/check/ index.html, with the fonts inside each page: python tools/build_tester.py"""
 
 import base64
 import json
@@ -11,7 +11,7 @@ from build import FAMILIES, STYLES  # noqa: E402
 from glyphs import G  # noqa: E402
 from metrics import FAMILY, U, VERSION  # noqa: E402
 
-PAGES = ("tester", "playground")
+PAGES = ("tester", "playground", "playground/check")
 b64 = lambda path: base64.b64encode(path.read_bytes()).decode()
 
 

@@ -12,6 +12,7 @@ Pisar is an original typeface for interfaces, with a Franklin Gothic build, plai
 
 - **Try it:** open `tester/index.html` in a browser.
 - **Compare it:** the [font playground](https://pisar.awrylabs.com/) puts Pisar beside other fonts, blurs them, shows what a computer reads, and has a letter game and a short illustrated history of type. To run your own copy, open `playground/index.html`. Its reading test needs a web server: run `python3 -m http.server` in this folder (`python` on Windows), then open `http://localhost:8000/playground/`.
+- **Check it on your device:** the [device check page](https://pisar.awrylabs.com/check/) takes about five minutes, and [Platform checks](docs/platform-checks.md) explains what helps most.
 - **Install it:** the files are in `fonts/ttf`, four for each family. Web versions are in `fonts/webfonts`.
 - **Change it:** [CONTRIBUTING.md](CONTRIBUTING.md) has the commands and rules, and the [design document](docs/PRD.md) has the reasons.
 

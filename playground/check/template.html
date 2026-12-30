@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pisar device check</title><meta name="robots" content="noindex">
+<meta name="description" content="Checks how the Pisar fonts look on the device you open it on.">
+<style>
+@@FACES@@
+/* Instructions use the device's own font, so they stay readable if ours goes wrong. Samples use ours. */
+:root{color-scheme:light dark;--bg:light-dark(#f3ede0,#1d1916);--sheet:light-dark(#fffdf8,#26211d);--ink:light-dark(#26211d,#f3ede0);--quiet:light-dark(#5c534a,#c4b8a8);--red:light-dark(#9c3328,#f0a093);--line:light-dark(#26211d2e,#f3ede02e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;max-width:900px;padding:28px 16px 60px;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;font-synthesis:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+::placeholder{color:var(--quiet);opacity:1}
+h1,h2{line-height:1.15;margin:0 0 .4em}h1{font-size:32px}h2{font-size:22px}p{margin:0 0 .8em;max-width:64ch}a{color:var(--red)}
+section{background:var(--sheet);border:1px solid var(--line);padding:20px 16px;margin:18px 0}
+.pisar{font-family:Pisar,serif}.fixed{font-family:"Pisar Fixed",serif}
+small{font-size:14px;color:var(--quiet);display:block}
+table{border-spacing:0;width:100%}td{padding:7px 12px 7px 0;border-top:1px solid var(--line);vertical-align:top}td:first-child{width:4.6em;font-weight:700}
+.bad td:first-child{color:var(--red)}
+.exact{-webkit-text-size-adjust:none;text-size-adjust:none}
+.sizes div{overflow-wrap:anywhere;margin-bottom:.35em}.sizes small{margin-top:14px}
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 20px}.lines *{text-decoration-thickness:from-font;text-underline-position:from-font}
+.columns{white-space:pre;font-size:14px;line-height:1.5;overflow-x:auto}
+.box{font-size:28px;line-height:1.2;overflow:hidden;white-space:nowrap;background:var(--bg);margin-bottom:8px}
+.marks{overflow-wrap:anywhere;line-height:1.6;margin-top:10px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));font-size:14px;border:1px solid var(--quiet)}
+.pair div{padding:16px;background:#fffdf8;color:#26211d;forced-color-adjust:none}.pair div+div{background:#1d1916;color:#f3ede0}
+#buttons{display:flex;flex-wrap:wrap;gap:8px}
+.panel{font-size:15px;line-height:1.45;border:1px solid var(--line);padding:14px}
+.panel p{margin:0 0 .6em}.panel .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:.7em 0;border-top:1px solid var(--line)}
+.panel .button{display:inline-block;padding:.6em 1em;margin-top:.6em;background:var(--ink);color:var(--sheet);font-weight:700}
+.panel.big{font-size:30px}.panel.wide{line-height:1.5;letter-spacing:.12em;word-spacing:.16em}.panel.wide p{margin-bottom:2em}
+.device{font:-apple-system-body;line-height:1.5}.device.pisar{font-family:Pisar,serif}
+.answer{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;border:0;border-top:1px solid var(--line);margin:16px 0 0;padding:12px 0 0}
+.answer legend{float:left;width:100%;font-weight:700;padding:0}
+label{display:inline-flex;max-width:100%;gap:8px;align-items:center;min-height:44px}input[type=radio]{width:22px;height:22px;margin:0;accent-color:var(--red)}
+input:not([type=radio]),textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--quiet);border-radius:4px;padding:9px 12px;min-height:44px}
+.answer input:not([type=radio]){flex:1 1 220px}textarea{width:100%;height:16em;font:14px/1.45 ui-monospace,monospace}
+button{cursor:pointer;font-weight:700}button[aria-pressed=true],#copy{background:var(--ink);color:var(--sheet);forced-color-adjust:none}
+#copied{display:block}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style></head><body>
+<h1>Pisar device check</h1>
+<p>This page shows how the Pisar fonts look on the device in front of you. It measures what it can, then asks you about the rest. It takes about five minutes.</p>
+<p>Your answers stay on this page. Nothing is sent anywhere. If you are helping us test, the end of the page says where to post the results.</p>
+<p><label>Device and system version <input id="device" placeholder="Pixel 8, Android 16"></label></p>
+
+<section><h2>Measured for you</h2><table id="measured"></table></section>
+
+<section data-ask="Is every line even and clear, with no blotchy, broken or fuzzy letters?"><h2>1. Small sizes</h2>
+<p>Look at arm's length first, then up close.</p><div id="sizes" class="exact sizes"></div></section>
+
+<section data-ask="Are the underlines below the letters, do the strikes cross the middle, and is each line one thickness? Gaps around the tails of p and g are normal."><h2>2. Underline and strikethrough</h2>
+<div class="lines" id="lines"></div></section>
+
+<section data-ask="Do the right edges line up in both tables, and the dots in each column of prices?"><h2>3. Columns</h2>
+<small>Pisar Fixed</small><div class="fixed columns exact" id="table"></div><br><small>Pisar</small><div class="pisar exact" id="figures" style="font-size:14px;line-height:1.5;text-align:right;width:7em"></div></section>
+
+<section data-ask="Are all accents whole, and are there no empty boxes? Touching the edge of the strip is fine."><h2>4. Accents and signs</h2>
+<div class="pisar box">ÅŠŐĢÇȚŲ gjpqyģ</div><div class="fixed box">ÅŠŐĢÇȚŲ gjpqyģ</div>
+<div class="pisar marks">½ cup, 1¼ in, 2¾ miles, 12 m², 25 µm, 20 °C, 1ª 2º, € £ ¥ © ® ™ ≤ ≥ ≠ ← → ↑ ↓ ✓ ✕</div>
+<div class="fixed marks">½ cup, 1¼ in, 2¾ miles, 12 m², 25 µm, 20 °C, 1ª 2º, € £ ¥ © ® ™ ≤ ≥ ≠ ← → ↑ ↓ ✓ ✕</div></section>
+
+<section data-ask="Are both equally easy to read?"><h2>5. Light and dark</h2>
+<div class="pair pisar" id="pair"></div></section>
+
+<section data-ask="Does everything still fit and stay readable with each button?"><h2>6. Bigger text and wider spacing</h2>
+<p id="buttons"><button type="button" data-set="">Normal</button> <button type="button" data-set="big">Twice as big</button> <button type="button" data-set="wide">Wider spacing</button></p>
+<div class="pisar panel" id="panel"><p><b>Export Settings</b></p><div class="row"><span>File format</span><span>PDF</span></div><div class="row"><span><b>Include Drafts</b></span><span>On</span></div><div class="row"><span>Storage used</span><span>111.75 of 200.00 GB</span></div><span class="button">Save Changes</span></div></section>
+
+<section data-ask="Did both lines grow by the same amount? If neither grew, choose No and say so."><h2>7. Your device's text size</h2>
+<p>On a computer, skip this one. On a phone or tablet, copy your results first, in case the page reloads. Then open the device's settings, make text bigger, and come back.</p>
+<div class="device">Device font: Il1 O0 B8 rn m</div><div class="device pisar">Pisar: Il1 O0 B8 rn m</div></section>
+
+<section><h2>Results</h2><p>To send them to us, paste them into a <a href="https://github.com/rhoekstr/pisar/issues/new">new GitHub issue</a>, with screenshots of section 1. You need a free account. Issues are public, and the results include your browser and window size.</p>
+<p><button type="button" id="copy">Copy results</button> <span id="copied" role="status"></span></p><textarea id="results" readonly aria-label="Results"></textarea></section>
+
+<script>
+{
+const $=id=>document.getElementById(id),UNITS=@@UNITS@@;
+const STYLES=[['Regular',400,'normal'],['Italic',400,'italic'],['Bold',700,'normal'],['Bold Italic',700,'italic']],FAMILIES=['Pisar','Pisar Fixed'];
+const css=(family,[,weight,slant],size)=>`font:${slant} ${weight} ${size}px/1.35 "${family}",serif`;
+const each=make=>FAMILIES.flatMap(f=>STYLES.map(s=>make(f,s)));
+
+$('sizes').innerHTML=[12,14,17,22].map(size=>`<small>${size} px</small>`+each((f,s)=>`<div style='${css(f,s,size)}'>Ill 108, B8 S5 rn m</div>`).join('')).join('');
+$('lines').innerHTML=each((f,s)=>`<div style='${css(f,s,22)}'><u>Saved page</u> <s>120.00</s></div>`).join('');
+$('table').textContent=[['Item','Qty','Price'],['Ink ribbon','12','8.50'],['Milled bolts','1,180','111.75'],['Total','1,192','120.25']].map(([a,b,c])=>a.padEnd(14)+b.padStart(6)+c.padStart(9)).join('\n');
+$('figures').innerHTML='111.11<br><b>888.88</b><br><i>404.04</i><br><b><i>1,717.17</i></b>';
+$('pair').innerHTML='<div>Quiet Mode is on. <b>111 of 180 files</b> are <i>still waiting</i> to be saved.</div>'.repeat(2);
+
+/* Every letter should be a whole number of grid steps wide. A device that rounds widths breaks that. */
+function widths(rendering){
+  const N=40,holder=document.createElement('div'),spans=[];
+  holder.className='exact';holder.style.cssText=`position:absolute;visibility:hidden;white-space:nowrap;text-rendering:${rendering}`;
+  for(const size of [12,14,15,17,22])for(const f of FAMILIES)for(const s of STYLES)for(const c of 'lrnAm01'){
+    const e=document.createElement('span');e.style.cssText=css(f,s,size)+';position:absolute';e.textContent=c.repeat(N);
+    e.should=(f===FAMILIES[1]?4:UNITS[c])*.15*size;e.what=`${c} in ${f} ${s[0]} at ${size} px`;holder.append(e);spans.push(e)}
+  document.body.append(holder);
+  const worst=spans.map(e=>({off:e.getBoundingClientRect().width/N-e.should,what:e.what})).reduce((a,b)=>Math.abs(b.off)>Math.abs(a.off)?b:a);
+  holder.remove();
+  return worst;
+}
+function clipped(set){
+  const p=$('panel'),before=p.className;p.className='pisar panel '+set;
+  const bad=[p,...p.querySelectorAll('*')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline');
+  p.className=before;return bad;
+}
+let measured=[];
+function measure(){
+  const loaded=[...document.fonts].filter(f=>f.status==='loaded').length;
+  const row=(ok,name,detail)=>({ok,name,detail}),half=Math.max(.5,.5/devicePixelRatio)+.02;
+  // rounding alone can't be off by more than half a pixel
+  const say=w=>Math.abs(w.off)<.02?'Exact at every size tried.':`${Math.abs(w.off)>half?'Not just rounding: a text-size or font setting may be on':'Rounded'}. The worst is ${w.what}, ${Math.abs(w.off).toFixed(2)} px too ${w.off>0?'wide':'narrow'} per letter.`;
+  const plain=widths('auto'),precise=widths('geometricPrecision');
+  measured=[
+    row(loaded===8,'Fonts loaded',loaded===8?'All eight, with real bold and italic.':`Only ${loaded} of 8 loaded.`),
+    row(Math.abs(plain.off)<.02,'Letter widths',say(plain)),
+    row(Math.abs(precise.off)<.02,'Letter widths, precise mode',say(precise)),
+    ...[['big','Twice as big'],['wide','Wider spacing']].map(([set,name])=>{const bad=clipped(set);return row(!bad,name,bad?`Something does not fit in section 6.${innerWidth<320?' The window is under 320 px wide, so this may be expected.':''}`:'Everything fits in section 6.')})];
+  $('measured').replaceChildren(...measured.map(m=>{const r=document.createElement('tr');r.className=m.ok?'':'bad';for(const t of [m.ok?'OK':'Problem',`${m.name}. ${m.detail}`])r.insertCell().textContent=t;return r}));
+  report();
+}
+
+const sections=[...document.querySelectorAll('[data-ask]')];
+sections.forEach((s,i)=>s.insertAdjacentHTML('beforeend',`<fieldset class="answer"><legend>${s.dataset.ask}</legend><label><input type="radio" name="q${i}" value="Yes">Yes</label><label><input type="radio" name="q${i}" value="No">No</label><input aria-label="What is wrong, if anything" placeholder="What is wrong, if anything"></fieldset>`));
+function report(){
+  $('copied').textContent='';
+  const on=q=>matchMedia(q).matches;
+  const setting=[['dark mode','(prefers-color-scheme:dark)'],['more contrast','(prefers-contrast:more)'],['forced colors','(forced-colors:active)']].filter(([,q])=>on(q)).map(([n])=>n);
+  $('results').value=['Pisar device check, draft @@VERSION@@',`Device: ${$('device').value||'not given'}`,`Browser: ${navigator.userAgent}`,
+    `Window: ${innerWidth} x ${innerHeight}, scale ${+devicePixelRatio.toFixed(2)}`,`Settings: ${setting.join(', ')||'standard'}`,
+    ...CSS.supports('font','-apple-system-body')?[`Device text size: ${getComputedStyle(document.querySelector('.device')).fontSize}`]:[],'',
+    ...measured.map(m=>`${m.ok?'OK':'PROBLEM'}: ${m.name}. ${m.detail}`),'',
+    ...sections.map(s=>{const note=s.querySelector('.answer>input').value;return `${s.querySelector('h2').textContent}: ${s.querySelector(':checked')?.value||'no answer'}${note?`. ${note}`:''}`})].join('\n');
+}
+document.addEventListener('input',report);document.addEventListener('visibilitychange',measure);
+for(const e of ['resize','focus'])addEventListener(e,measure);
+$('buttons').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('panel').className='pisar panel '+b.dataset.set;for(const o of $('buttons').children)o.setAttribute('aria-pressed',o===b)};
+$('buttons').firstElementChild.click();
+$('copy').onclick=async()=>{measure();try{await navigator.clipboard.writeText($('results').value);$('copied').textContent='Copied.'}catch{$('results').select();$('copied').textContent='Select the text below and copy it.'}};
+Promise.allSettled([...document.fonts].map(f=>f.load())).then(measure);
+}
+</script>
+<!-- License of the embedded fonts
+
+@@LICENSES@@
+-->
+</body></html>

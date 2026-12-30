@@ -5,6 +5,7 @@
 - **Calmer letters.** Pen flags, diamond dots, thorns and kicked feet are gone. `d p q þ` have flat feet, `6 9` have open tails, `5` has a wide flat top, `c` is more open, and dots are square.
 - **One set of capitals.** The Old English capitals are removed, along with the `calt` and `ss01` features that swapped them. The characters are the same, and there are far fewer drawings per style.
 - **Pisar Fixed,** a fixed-width family with the same characters in the same four styles, for code and tables. It is on the specimen page and in the playground.
+- **Device check page** added at `/check/` in the playground. It measures letter widths on the device you open it on and asks seven short questions. [Platform checks](docs/platform-checks.md) lists what to test.
 - **The last Latin-1 signs:** `¤ ¦ ¨ ª ¬ ¯ ² ³ ´ µ ¸ ¹ º ¼ ½ ¾`, in both families. Each style now has 354 drawings.
 - **A more open `8` in Pisar,** because the old top was narrow, most of all in bold. This gave back some of the gain against `B`: 95.1, against 94.1 before this change and 96.4 in 0.2. It is also closer to `0`, at 99.2.
 - **Letters easier to tell apart.** `e` is more open, `Q` has a longer tail, tall letters rise further above the capitals, the dots of `i j` sit higher, and `I` has wider bars.

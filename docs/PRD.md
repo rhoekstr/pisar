@@ -130,8 +130,8 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R6 | No seams, specks or missing parts | P0 | Ongoing | Proof sheets reviewed by eye at 400 px |
 | R7 | Western and Central European accents | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
 | R8 | Common interface symbols | P0 | Drawn, approved 2026-12-29 | See [M2](#8-roadmap) |
-| R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux only | Screenshots at 12, 14, 17 and 22 px approved |
-| R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Not tested | No clipping or collisions |
+| R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux looked at earlier. Chromium and WebKit measured on one Mac, not yet looked at. See [Platform checks](platform-checks.md) | Screenshots at 12, 14, 17 and 22 px approved |
+| R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Bigger text and wider spacing measured on one Mac. Zoom and Dynamic Type not tested | No clipping or collisions |
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
 | R12 | Web files stay small | P1 | Done, 14 to 18 KB each | Under 40 KB per style after M2 |
 | R13 | Pisar Fixed, the fixed-width family | P1 | Drawn in all four styles, approved 2026-12-30 | See [M5](#8-roadmap) |
@@ -153,13 +153,13 @@ sources/
   styles.py       derives bold and italic
   build.py        writes fonts/ and svg/
 tester/           specimen page for both families
-playground/       page for comparing any fonts
+playground/       page for comparing any fonts, and check/, the device check page
 tools/            proof sheets, lookalike screen, page builder
 tests/            automated checks and the glyph snapshot
 reference/        comparison fonts, with their licenses
 ```
 
-- **Python is the source of truth.** `fonts/`, `svg/`, `tester/index.html` and `playground/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
+- **Python is the source of truth.** `fonts/`, `svg/`, `tester/index.html`, `playground/index.html` and `playground/check/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
 - **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
 - **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 8 %` (`BOLD` in `glyphs.py`), `¤ © ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`) and `¹ ² ³ ª º ¼ ½ ¾` (`signs` in `small.py`). Those have their own bold drawings, so change both. Pisar Fixed has more bold drawings of its own, in `BOLD_REDRAWN` in `fixed.py`. The signs in `small.py` are made from full-size characters, so a change to `1 2 3 a o u` changes them too. The `4` in `¼ ¾` is drawn separately there, as `OPEN_FOUR`. A change to a letter it shares with Pisar changes both families. Accent marks set their regular and bold weights together in `accents.py`. Always check bold, where small gaps close up first.
 
@@ -217,6 +217,8 @@ None of the other 16 tracked pairs rose more than 0.3. Across all letters and fi
 
 ### M3. Platform checks
 
+**In progress.** The steps and results are in [Platform checks](platform-checks.md), and the device check page is `playground/check/`.
+
 - iOS and macOS sample screens, plus Safari, Chrome, Firefox, Windows and Android.
 - Dynamic Type, Bold Text, zoom to 200%, dark mode, high contrast.
 - Decide on hinting from the Windows results.
@@ -251,7 +253,7 @@ Robert asked on 2026-12-29 for an interactive page for testing, comparing and le
 - **A small book of letters:** the history lessons, one spread at a time, with scans of real pages (Robert, 2026-12-30). A lesson goes in the booklet when it has a picture. `playground/booklet/README.md` gives each picture's source and why we can use it.
 - **Lessons:** every claim about research or history links to its source. Check the source before changing one.
 - **Theme:** the typewriter stays around the samples. The page around it follows the project page, awrylabs.com/pisar.html: its colors, paper texture, and inked section headings, all copied in so nothing loads from another site. Its header and footer follow the other awryLabs apps: the name, an awryLabs link, and three links at the foot. `paper.webp` is our own work. The page stays off-white in dark mode, as the project page does. The worn ribbon is an effect that starts off.
-- **Address:** pisar.awrylabs.com, chosen by Robert on 2026-12-29 and live since then. `.github/workflows/publish.yml` runs the tests on every push to `main`, then publishes `playground/` without the template. The [privacy page](https://awrylabs.com/pisar/privacy/) says what the page saves and contacts, so it has to change if either does.
+- **Address:** pisar.awrylabs.com, chosen by Robert on 2026-12-29 and live since then. `.github/workflows/publish.yml` runs the tests on every push to `main`, then publishes `playground/` without the templates. The [privacy page](https://awrylabs.com/pisar/privacy/) says what the page saves and contacts, so it has to change if either does.
 - **Pictures:** `tools/proof.py` draws `icon.png`. `share.png`, shown when someone shares a link, is a 1200 by 630 screenshot of the page with its awryLabs link and controls hidden and the title changed to "Pisar font playground". Replace it by hand if the page's look changes.
 
 ## 9. Open decisions

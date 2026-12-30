@@ -3,7 +3,7 @@
 Thank you for helping. The most useful things you can send are:
 
 - **Letters you confuse.** Say which ones, at what size, on what device, and add a picture if you can.
-- **Rendering problems,** such as uneven letters or widths in one browser or system.
+- **Rendering problems,** such as uneven letters or widths in one browser or system. The [device check page](https://pisar.awrylabs.com/check/) collects the details for you.
 - **Missing characters** for a language written in Latin letters.
 - **Fixes** to the scripts, tests, playground or documentation.
 
@@ -32,7 +32,7 @@ On Windows, use `python` instead of `python3`, and activate with `.venv\Scripts\
 | Command | What it does |
 |---|---|
 | `python sources/build.py` | Builds `fonts/` and `svg/` |
-| `python tools/build_tester.py` | Builds `tester/index.html` and `playground/index.html` |
+| `python tools/build_tester.py` | Builds `tester/index.html`, `playground/index.html` and `playground/check/index.html` |
 | `python tools/proof.py` | Draws the proof sheets and the README's pictures in `docs/images/`, and the playground's icon |
 | `python tools/proof.py "Some text"` | Draws your own text in all four styles, in `docs/images/custom.png` and, for Pisar Fixed, `custom-fixed.png` |
 | `python -m pytest` | Runs the tests |
@@ -41,7 +41,7 @@ On Windows, use `python` instead of `python3`, and activate with `.venv\Scripts\
 
 ## Rules
 
-- Don't edit `fonts/`, `svg/`, `tester/index.html` or `playground/index.html` by hand. They are generated.
+- Don't edit `fonts/`, `svg/`, `tester/index.html`, `playground/index.html` or `playground/check/index.html` by hand. They are generated.
 - Every width is a whole number of grid units and is the same in all four styles. In Pisar Fixed, every character is 4 units wide.
 - Don't copy outlines from another font, including the ones in `reference/`.
 - Don't describe the font as proven to help people with low vision. It hasn't been tested with any.
