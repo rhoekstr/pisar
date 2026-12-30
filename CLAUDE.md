@@ -1,6 +1,6 @@
 # Pisar
 
-An original interface typeface: Franklin Gothic build, Old English capitals, letter widths on a grid. Read `docs/PRD.md` before changing any design. It records what Robert has decided and what is still open.
+An original interface typeface: Franklin Gothic build, plain capitals, letter widths on a grid. Read `docs/PRD.md` before changing any design. It records what Robert has decided and what is still open.
 
 ## Commands
 

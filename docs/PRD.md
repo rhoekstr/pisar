@@ -181,7 +181,7 @@ Similarity scores come from `tools/similarity.py`. 100 means identical under blu
 
 ### M1. Legibility fixes
 
-**Done.** Robert approved these shapes on 2026-12-27. The calmer letters of 2026-12-29 replaced them and still meet every target.
+**Done.** Robert approved these shapes on 2026-12-27. The calmer letters, drawn and approved on 2026-12-29, replaced them and still meet every target.
 
 | Pair | Before | After | Target |
 |---|---|---|---|
