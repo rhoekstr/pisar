@@ -7,7 +7,7 @@ Pisar is an original typeface for interfaces, with a Franklin Gothic build, plai
 ![Pisar in a sample settings screen, one phrase in regular, bold, italic and bold italic, and lookalikes such as I l 1 and O 0](docs/images/interface-sample.png)
 
 - **Try it:** open `tester/index.html` in a browser.
-- **Compare it:** the [font playground](https://pisar.awrylabs.com/) puts Pisar beside other fonts, blurs them, shows what a computer reads and has short lessons about type. To run your own copy, open `playground/index.html`. Its reading test needs a web server: run `python3 -m http.server` in this folder (`python` on Windows), then open `http://localhost:8000/playground/`.
+- **Compare it:** the [font playground](https://pisar.awrylabs.com/) puts Pisar beside other fonts, blurs them, shows what a computer reads, and has a letter game and a short illustrated history of type. To run your own copy, open `playground/index.html`. Its reading test needs a web server: run `python3 -m http.server` in this folder (`python` on Windows), then open `http://localhost:8000/playground/`.
 - **Install it:** the files are in `fonts/ttf`. Web versions are in `fonts/webfonts`.
 - **Change it:** [CONTRIBUTING.md](CONTRIBUTING.md) has the commands and rules, and the [design document](docs/PRD.md) has the reasons.
 
@@ -15,4 +15,4 @@ Pisar is an original typeface for interfaces, with a Franklin Gothic build, plai
 
 ## License
 
-Pisar is licensed under the [SIL Open Font License 1.1](OFL.txt). You can use, embed, modify and share it, but not sell it on its own.
+Pisar is licensed under the [SIL Open Font License 1.1](OFL.txt). You can use, embed, modify and share it, but not sell it on its own. The old pages in `playground/booklet/` aren't covered by it. [Their sources](playground/booklet/README.md) are listed there.

@@ -130,6 +130,16 @@ def test_reading_program_is_unchanged():
         assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == checksum, name
 
 
+def test_booklet_pictures_exist_and_are_credited():
+    folder = ROOT / "playground/booklet"
+    html = (ROOT / "playground/index.html").read_text(encoding="utf-8")
+    pages, close = (set(re.findall(pattern, html)) for pattern in (r"\{src:'(\w+)'", r"close\('(\w+)'"))
+    used = {f"{p}{end}.webp" for p in pages for end in ("", "-large")} | {f"{c}-close.webp" for c in close}
+    assert pages and used == {f.name for f in folder.glob("*.webp")}
+    table = re.findall(r"^\| (`.*?) \|", (folder / "README.md").read_text(encoding="utf-8"), re.M)
+    assert pages == set(re.findall(r"`(\w+)`", " ".join(table)))
+
+
 @pytest.mark.parametrize("page", build_tester.PAGES)
 def test_pages_match_the_templates_and_fonts(page):
     html = (ROOT / page / "index.html").read_text(encoding="utf-8")

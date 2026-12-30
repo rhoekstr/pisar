@@ -10,9 +10,11 @@
 - No width, line height or spacing changed. The average lookalike score fell from 94.8 to 93.8, but `i j` rose by 0.7 and `n u` by 0.8.
 - Accented letters added for Western and Central European languages (Latin-1, Latin Extended-A and the Romanian `Ș ș Ț ț`), plus the low quotes `‚ „`. The line height did not change.
 - Interface symbols added: `… € £ ¥ ¢ © ® ™ ° × ÷ ± − ≤ ≥ ≠ § ¶ « » ‹ › ¡ ¿`, ten arrows, check and cross.
-- Font playground added: a typewriter-themed page for comparing fonts side by side, with blur, lookalike scores, a computer reading test and 15 short lessons. The test uses our own copy of Tesseract.js in `playground/tesseract/`, so the page contacts no other site.
+- Font playground added: a typewriter-themed page for comparing fonts side by side, with blur, lookalike scores, a computer reading test and short lessons. The test uses our own copy of Tesseract.js in `playground/tesseract/`, so the page contacts no other site.
 - The playground now looks like the [project page](https://awrylabs.com/pisar.html): heavy off-white paper and typewriter marks. Its header and footer follow the other awryLabs apps: the name, an awryLabs link, and links to the project page, privacy page and source.
 - You now type directly on the playground's sheets, and the separate text box is gone. Its controls take less room.
+- **Catch the letter**, a game in the playground: a letter flashes, you say what it was, and you see which letters you mixed up in each font. Scores stay in the browser.
+- **A small book of letters** replaces the playground's history lessons: six spreads with real pages, from Gutenberg to a 1929 reading machine.
 - Contributor guide added in `CONTRIBUTING.md`.
 - The README's picture shows the current letters on off-white, and `tools/proof.py` now draws it.
 - `1 0 8 B a` redrawn to lower their lookalike scores. All five M1 targets are met in Regular. `t` and `1` became more alike.
