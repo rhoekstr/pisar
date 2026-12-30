@@ -190,7 +190,7 @@ def build(style, out=ROOT):
         ySubscriptXSize=650,
         ySubscriptYSize=650,
         ySubscriptYOffset=120,
-        ulCodePageRange1=1,  # Latin 1
+        ulCodePageRange1=0x93,  # Latin 1, Latin 2, Turkish, Baltic
         ulCodePageRange2=0,
     )
     fb.setupPost(

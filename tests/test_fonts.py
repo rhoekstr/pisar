@@ -91,11 +91,14 @@ def test_accented_letters(style):
     cmap = FONTS[style].getBestCmap()
     letters = [chr(c) for c in range(0xC0, 0x180)]
     assert not [c for c in letters if ord(c) not in cmap]
-    # beside a tall letter the caron becomes an apostrophe, which needs more room on d and l
+    # beside d and l the caron sits to the right of the letter, which needs one more unit
     plain = {c: unicodedata.normalize("NFD", c)[0] for c in letters if c not in "ďľ"}
     assert not [c for c, base in plain.items() if shape(style, c)[1] != shape(style, base)[1]]
     assert shape(style, "École")[0][0] == "Eacute"
     assert shape(style, "ÉCOLE")[0] == ["Eacute.plain", "C.plain", "O.plain", "L.plain", "E.plain"]
+    for c in [c for c in letters + ["Ș", "Ț"] if c.isupper()]:
+        assert all(g.endswith(".plain") for g in shape(style, c + "A")[0]), c
+        assert shape(style, c, {"ss01": True})[0][0].endswith(".plain"), c
 
 
 @each_style
@@ -151,12 +154,16 @@ def test_pages_match_the_templates_and_fonts(page):
 
 
 def test_glyph_shapes_match_snapshot():
-    """Catches lost or stray pieces, such as half a brace or a speck."""
+    """Width, number of outlines and bounds: catches lost or stray pieces, such as half a brace or a speck."""
     now = {}
     for style, font in FONTS.items():
         glyf = font["glyf"]
         now[style] = {
-            g: [glyf[g].numberOfContours, *(getattr(glyf[g], k, 0) for k in ("xMin", "yMin", "xMax", "yMax"))]
+            g: [
+                font["hmtx"][g][0],
+                glyf[g].numberOfContours,
+                *(getattr(glyf[g], k, 0) for k in ("xMin", "yMin", "xMax", "yMax")),
+            ]
             for g in font.getGlyphOrder()
         }
     if os.environ.get("UPDATE_SNAPSHOT"):

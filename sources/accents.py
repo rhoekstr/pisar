@@ -123,11 +123,16 @@ def cedilla(b):
     )
 
 
-def ogonek(b):
+def ogonek(b, x=44, y=44):
     w = 88 if b else 74
     return stroke(
-        [(44, 44, 226, w - 14), (-46, -106, -90, w), (30, -232 + w / 2, 0, w - 4), (84, -220 + w / 2, 18, w - 10)]
+        [(x, y, 226, w - 14), (-46, -106, -90, w), (30, -232 + w / 2, 0, w - 4), (84, -220 + w / 2, 18, w - 10)]
     )
+
+
+def deep_ogonek(b):
+    """Starts further inside the letter, where a round or sloping foot would show its corner."""
+    return ogonek(b, 58, 62)
 
 
 def side_caron(b):
@@ -297,7 +302,7 @@ SPECIAL = {  # units, bases, marks as (drawing, x, y)
     "Ľ": (4, "L", (side_caron, 392, 498)),
     "ť": (3, "t", (side_caron, 372, 584)),
     "ģ": (4, "g", (comma_above, 276, LOW)),
-    "ĥ": (4, "h", (circumflex, 356, LOW)),
+    "ĥ": (4, "h", (circumflex, 370, LOW)),
     "ĺ": (2, "l", (acute, 134, 798)),
     "Đ": (5, "D", (through(16, 362, 356, 362, 84, 100), 0, 0)),
     "đ": (4, "d", (through(296, 650, 592, 650, 76, 90), 0, 0)),
@@ -329,7 +334,7 @@ def recipes(glyphs):
         base, accent = parts
         base = {"i": "ı", "j": "ȷ"}.get(base, base) if accent not in "\u0327\u0328" else base
         if accent == "\u0328":
-            mark = (ogonek, OGONEK[base], 0)
+            mark = (deep_ogonek if base in "AUe" else ogonek, OGONEK[base], 0)
         elif char in COMMA:
             mark = (comma_below, FOOT[base], 0)
         elif accent == "\u0327":
@@ -340,7 +345,9 @@ def recipes(glyphs):
     for char, (width, bases, *marks) in list(found.items()):
         if char.isupper():
             found[char + ".plain"] = (width, [b + ".plain" for b in bases], *marks)
-    found["Ą.plain"] = (found["Ą"][0], ["A.plain"], (ogonek, 664, 0))  # its right foot is further out
+    # the plain feet differ: A's is further out, and U's hides the usual ogonek
+    found["Ą.plain"] = (found["Ą"][0], ["A.plain"], (ogonek, 650, 0))
+    found["Ų.plain"] = (found["Ų"][0], ["U.plain"], (ogonek, OGONEK["U"], 0))
     return found
 
 

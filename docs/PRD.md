@@ -87,18 +87,18 @@ All values are font units, 1000 per em. The source of truth is `sources/metrics.
 | 5 | `&` `A` `B` `C` `D` `G` `H` `K` `N` `O` `Q` `R` `U` `V` `X` `Y` `¶` `✓` `✕` `✗` |
 | 6 | `%` `@` `M` `W` `m` `w` `—` `…` `©` `®` `™` `←` `→` `↔` |
 
-An accented letter is as wide as its plain letter. The extra letters are:
+An accented letter is as wide as its plain letter, except `ď`, `ľ` and `ŀ`. The extra letters and low quotes are:
 
 | Units | Characters |
 |---|---|
 | 2 | `ı` `ȷ` `ł` `‚` |
 | 3 | `ľ` `ŀ` `ŧ` `ſ` `„` |
-| 4 | `ß` `ð` `þ` `ø` `đ` `ħ` `ŋ` `ĸ` `ĳ` `Þ` `Ł` `Ŧ` |
+| 4 | `ß` `ð` `þ` `ø` `đ` `ħ` `ŋ` `ĸ` `ĳ` `Þ` `Ł` `Ŀ` `Ŧ` |
 | 5 | `ď` `Ð` `Đ` `Ø` `Ħ` `Ŋ` |
 | 6 | `æ` `œ` `Æ` `Œ` `ŉ` |
 | 7 | `Ĳ` |
 
-`ď` and `ľ` are one unit wider than `d` and `l`, because their caron sits beside the letter.
+`ď`, `ľ` and `ŀ` are one unit wider than `d` and `l`, because their mark sits beside the letter.
 
 The plain capitals have the same widths as the Old English ones, so swapping sets never reflows text.
 
@@ -143,7 +143,7 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R9 | Renders well on iOS, macOS, Windows, Android and the web | P0 | Chrome on Linux only | Screenshots at 12, 14, 17 and 22 px approved |
 | R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Not tested | No clipping or collisions |
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
-| R12 | Web files stay small | P1 | Done, 19 to 23 KB each | Under 40 KB per style after M2 |
+| R12 | Web files stay small | P1 | Done, 18 to 23 KB each | Under 40 KB per style after M2 |
 | R13 | Fixed-width sibling | P2 | Not started | See [M5](#8-roadmap) |
 | R15 | Font playground | P1 | Built, approved 2026-12-29 | See [Playground](#playground) |
 | R14 | Variable font | P2 | Not started | Outlines don't match point for point today, so it needs a drawing plan first |
@@ -170,7 +170,7 @@ reference/        comparison fonts, with their licenses
 
 - **Python is the source of truth.** `fonts/`, `svg/`, `tester/index.html` and `playground/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
 - **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
-- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 i j ! ? " “ ” %` (`BOLD` in `glyphs.py`) and `© ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`). Those have their own bold drawings, so change both. Always check bold, where small gaps close up first.
+- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 i j ! ? " “ ” %` (`BOLD` in `glyphs.py`) and `© ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`). Those have their own bold drawings, so change both. Accent marks set their regular and bold weights together in `accents.py`. Always check bold, where small gaps close up first.
 
 ## 7. Known issues
 
@@ -215,7 +215,7 @@ None of the other 16 tracked pairs rose more than 0.3. Across all letters and fi
 - **Accents:** Latin-1, Latin Extended-A and the Romanian `Ș ș Ț ț`. Drawn and approved on 2026-12-29. Each mark is drawn once in `accents.py` and placed on the finished letter, so one change updates every form.
 - Accented capitals have an Old English and a plain form, and `calt` and `ss01` swap them, so "ÉCOLE" stays in one set.
 - **Line box:** unchanged at 950 / −250. Every accent fits. Stacked accents, as in Vietnamese, would not, and they are outside this set.
-- `Ģ Ķ Ļ Ņ Ŗ` and `Ț ț` have a comma below, `Ş ş Ţ ţ` a cedilla.
+- `Ģ Ķ ķ Ļ ļ Ņ ņ Ŗ ŗ Ș ș Ț ț` have a comma below, and `ģ` has one above. `Ç ç Ş ş Ţ ţ` have a cedilla.
 - The mark beside `ď ľ Ľ ť` is slimmer than an apostrophe and leans, so `ď` doesn't read as `d'`. FontBakery can't measure it and asks for a check by eye (`decomposed-outline`), which is expected.
 - **Still to do:** the Latin-1 signs `¤ ¦ ¨ ª ¬ ¯ ² ³ ´ µ ¸ ¹ º ¼ ½ ¾`.
 
@@ -246,7 +246,7 @@ Robert asked on 2026-12-29 for an interactive page for testing, comparing and le
 - **What a computer sees:** Tesseract.js 7.0.0, loaded only when someone presses a button, about 5 MB. Robert decided on 2026-12-29 to keep our own copy in `playground/tesseract/`, so the page loads nothing from any other site. The test doesn't run on a page opened from disk, because browsers block it there. It is framed as a test of computers, never of people, and names some of the fonts Tesseract was trained on.
 - **Lessons:** every research claim links to its source. Check the paper before changing one.
 - **Theme:** the typewriter stays around the samples. The worn ribbon is an effect that starts off.
-- **Address:** pisar.awrylabs.com, chosen by Robert on 2026-12-29. `.github/workflows/publish.yml` runs the tests on every push to `main`, then publishes `playground/` without the template. The awrylabs.com session owns the DNS record and the privacy page, which says what the page saves and contacts. If either changes here, tell that session.
+- **Address:** pisar.awrylabs.com, chosen by Robert on 2026-12-29 and live since then. `.github/workflows/publish.yml` runs the tests on every push to `main`, then publishes `playground/` without the template. The awrylabs.com session owns the DNS record and the privacy page, which says what the page saves and contacts. If either changes here, tell that session.
 - **Pictures:** `tools/proof.py` draws `icon.png`. `share.png`, shown when someone shares a link, is a 1200 by 630 screenshot of the page with its controls hidden. Replace it by hand if the page's look changes.
 - Add Pisar Fixed when its shapes are approved.
 
