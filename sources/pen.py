@@ -8,6 +8,8 @@ import math
 import numpy as np
 import pathops
 
+from metrics import OV, XH
+
 V, H = 116, 92  # default stroke thickness: vertical, horizontal
 NIB = 32  # pen-cut angle in degrees
 
@@ -322,3 +324,17 @@ def soften(path, convex=9, concave=20):
                 pen.curveTo(T(a + (c - a) * 0.62), T(b + (c - b) * 0.62), T(b))
         pen.closePath()
     return out
+
+
+# --- parts shared by the small letters in glyphs.py and accents.py
+T, B = XH + OV - H / 2, H / 2 - OV  # centre-lines of round tops and bottoms at x-height
+SL, SR = 113, 487  # stem centres in a 4-unit letter
+
+
+def arch(xs, xe, y1=0):
+    m = (xs + xe) / 2 + 14
+    return stroke([(xs + 14, 330, 90, 44), (m, T, 0, 94), (xe, 330, -90), (xe, y1, -90)])
+
+
+def bowl():
+    return stroke([(SL + 12, 345, 90, 44), (318, T, 0), (504, 270, -90), (318, B, 180), (SL + 12, 195, 90, 44)])

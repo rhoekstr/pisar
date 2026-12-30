@@ -7,29 +7,44 @@ their own bold drawing. Change both when you change one of those.
 
 import math
 
-from accents import LETTERS, recipes
+from accents import LETTERS, move, recipes
 from caps import OLD_ENGLISH
-from metrics import ASC, CAP, DESC, OV, U, XH
-from pen import H, NIB, bar, cut, diag, diamond, flip, foot, half, join, outline, oval, poly, rect, ring, stem, stroke
+from metrics import ASC, CAP, DESC, U, XH
+from pen import (
+    B,
+    H,
+    NIB,
+    SL,
+    SR,
+    T,
+    arch,
+    bar,
+    bowl,
+    cut,
+    diag,
+    diamond,
+    flip,
+    foot,
+    half,
+    join,
+    outline,
+    oval,
+    poly,
+    rect,
+    ring,
+    stem,
+    stroke,
+)
 from plain_caps import CB, CT, PLAIN
 from styles import remap
 from symbols import SYMBOLS, SYMBOLS_BOLD, marks
 
-T, B = XH + OV - H / 2, H / 2 - OV  # centre-lines of round tops and bottoms at x-height
 G = {}
 
 
 def g(ch, units, *parts):
     G[ch] = (units * U, join(*parts) if parts else None)
 
-
-def arch(xs, xe, y1=0):
-    m = (xs + xe) / 2 + 14
-    return stroke([(xs + 14, 330, 90, 44), (m, T, 0, 94), (xe, 330, -90), (xe, y1, -90)])
-
-
-SL, SR = 113, 487  # stem centres in a 4-unit letter
-bowlR = lambda: stroke([(SL + 12, 345, 90, 44), (318, T, 0), (504, 270, -90), (318, B, 180), (SL + 12, 195, 90, 44)])
 
 # --- lowercase
 g(
@@ -38,7 +53,7 @@ g(
     stroke([(140, 428, 54), (302, T, 0), (476, 346, -90), (476, 0, -90)]),
     stroke([(470, 284, 180, 72), (288, 268, 188, 82), (92, 144, -90, 114), (252, B, 0, 90), (460, 176, 74, 44)]),
 )
-g("b", 4, stem(SL, 0, ASC, flag=36), bowlR())
+g("b", 4, stem(SL, 0, ASC, flag=36), bowl())
 g("c", 4, stroke([(494, 392, 118), (312, T, 180), (98, 270, -90), (312, B, 0), (496, 146, 60)], cut0=NIB))
 g(
     "d",
@@ -78,14 +93,8 @@ g(
     poly((186, 84), (236, 84), (236, 48), (212, 48), (194, 38)),  # clean corner where the loop closes
 )
 g("h", 4, stem(SL, 0, ASC, flag=36), arch(SL, SR))
-g("i", 2, stem(158, 0, XH, flag=52), diamond(156, 680, 88))
-g(
-    "j",
-    2,
-    stroke([(166, 300, -90), (166, -50, -90), (58, -168, 180), (4, -156, 165)], cut1=70),
-    stem(166, 280, XH, flag=52),
-    diamond(164, 680, 88),
-)
+g("i", 2, LETTERS["ı"][1], diamond(156, 680, 88))
+g("j", 2, LETTERS["ȷ"][1], diamond(164, 680, 88))
 g(
     "k",
     4,
@@ -109,7 +118,7 @@ g(
 )
 g("n", 4, stem(SL, 0, XH, slope=26), arch(SL, SR))
 g("o", 4, oval(300, 270, 262, 282))
-g("p", 4, stem(SL, DESC, XH, slope=26), bowlR())
+g("p", 4, stem(SL, DESC, XH, slope=26), bowl())
 g(
     "q",
     4,
@@ -425,8 +434,8 @@ G["\u2022"] = (450, diamond(225, 300, 150))
 # --- drawn separately for bold, where simply growing the outline would close a gap
 BOLD = {
     "0": zero(54),
-    "i": join(cut(G["i"][1], rect(0, 570, 300, 800)), diamond(156, 692, 80)),
-    "j": join(cut(G["j"][1], rect(0, 570, 300, 800)), diamond(164, 692, 80)),
+    "i": join(LETTERS["ı"][1], diamond(156, 692, 80)),
+    "j": join(LETTERS["ȷ"][1], diamond(164, 692, 80)),
     "!": join(diamond(150, 62, 90), poly((108, 246), (192, 246), (216, CAP + 14), (84, CAP - 32))),
     "?": join(cut(G["?"][1], rect(0, -60, 600, 246)), diamond(286, 62, 90)),
     '"': join(quote(126), quote(324)),
@@ -443,11 +452,10 @@ for _c, (_units, _path) in {**SYMBOLS, **_built}.items():
 BOLD.update({**SYMBOLS_BOLD, **_built_bold})
 
 # --- low quotes, then the accented letters
-for _c, _raised in ("‚", "’"), ("„", "”"):
-    G[_c] = (G[_raised][0], remap(G[_raised][1], lambda x, y: (x, y - 576)))
-BOLD["„"] = remap(BOLD["”"], lambda x, y: (x, y - 576))
+G["‚"], G["„"] = (300, move(G["’"][1], 0, -576)), (450, move(G["”"][1], 0, -576))
+BOLD["„"] = move(BOLD["”"], 0, -576)
 for _c, (_units, _path) in LETTERS.items():
     G[_c] = (_units * U, _path)
-RECIPES = recipes({_c: _width // U for _c, (_width, _) in G.items()})
+RECIPES = recipes(G)
 for _c, (_units, *_) in RECIPES.items():
     G[_c] = (_units * U, None)  # width only: build.py puts these together

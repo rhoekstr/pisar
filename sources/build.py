@@ -23,10 +23,10 @@ from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import ttProgram
 
 import metrics as M
-from accents import compose
+from accents import compose, move
 from glyphs import BOLD, G, RECIPES
 from pen import join, soften
-from styles import embolden, remap, slant
+from styles import embolden, slant
 from symbols import ARROWS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,7 +58,7 @@ feature ss01 {{ featureNames {{ name "Plain capitals"; }}; sub @old by @plain; }
 def svg_name(key):
     """Safe on case-insensitive disks such as the macOS default."""
     name = glyph_name(key)
-    return name + "-cap" if len(key) == 1 and key.isupper() else name
+    return name + "-cap" if key.isupper() else name
 
 
 def weigh(key, bold):
@@ -71,7 +71,7 @@ def draw(key, bold, italic):
     width, path = G[key]
     if key == ELLIPSIS:
         step, period = draw(".", bold, italic)
-        return width, join(*(remap(period, lambda x, y, dx=i * step: (x + dx, y)) for i in range(3)))
+        return width, join(*(move(period, i * step) for i in range(3)))
     if key in RECIPES:
         path = compose(RECIPES[key], lambda base: weigh(base, bold), lambda base: G[base][0], bold)
     elif path is None:
