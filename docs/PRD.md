@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Owner | Robert Hoekstra, Awry Labs |
-| Status | Draft 0.2: working font in four styles, not ready to release |
-| Date | December 29, 2026 |
+| Status | Draft 0.2: two working families in four styles each, not ready for a 1.0 release |
+| Date | December 30, 2026 |
 | Next milestone | M2, the last Latin-1 signs |
 
 Pisar is a Slavic word for "scribe", pronounced PEE-sar. The working name was "Awry Gothic" (see [D1](#9-open-decisions)).
@@ -17,6 +17,7 @@ Two ideas set it apart:
 
 - **Widths on a grid.** Every character is a whole number of units wide, so letters realign often. `lll`, `ni` and `ft` each equal one `m`.
 - **One width per character in every style.** Bold and italic take exactly the space of regular, so bolding a selected tab or button never moves the layout.
+- **A fixed-width companion.** In Pisar Fixed, every character has the same width (see [M5](#8-roadmap)).
 
 ![Capitals in four styles](images/capitals.png)
 ![In an interface](images/interface-sample.png)
@@ -52,7 +53,7 @@ Robert's decisions are settled. Defaults were chosen during drafting and can cha
 | Primarily for interfaces | Robert |
 | Proportional, with widths in predictable ratios that realign often | Robert |
 | Bold, italic, underline and similar must all work well | Robert |
-| Fixed-width version is a possible later accessibility option | Robert |
+| A fixed-width family, Pisar Fixed, in the same style | Robert, 2026-12-27 |
 | 6-unit grid (`m` = 6). Finer 9- and 12-unit grids follow Franklin more closely but align less often | Default |
 | Same widths across all four styles | Default |
 | No kerning, because it would break alignment | Default |
@@ -78,6 +79,8 @@ All values are font units, 1000 per em. The source of truth is `sources/metrics.
 | Strikethrough position / thickness | 330 / 60 regular, 80 bold |
 
 ### 4.2 Width grid
+
+This is Pisar's grid. In Pisar Fixed, every character is 4 units wide.
 
 | Units | Characters |
 |---|---|
@@ -131,7 +134,7 @@ P0 is needed for 1.0, P1 is wanted, P2 is later.
 | R10 | Survives user text settings: 200% zoom, larger Dynamic Type sizes and wider spacing | P0 | Not tested | No clipping or collisions |
 | R11 | Builds are reproducible from source | P0 | Done | Tests pass |
 | R12 | Web files stay small | P1 | Done, 14 to 17 KB each | Under 40 KB per style after M2 |
-| R13 | Fixed-width sibling | P2 | Not started | See [M5](#8-roadmap) |
+| R13 | Pisar Fixed, the fixed-width family | P1 | Drawn in all four styles, approved 2026-12-30 | See [M5](#8-roadmap) |
 | R15 | Font playground | P1 | Built, approved 2026-12-29 | See [Playground](#playground) |
 | R14 | Variable font | P2 | Not started | Outlines don't match point for point today, so it needs a drawing plan first |
 
@@ -145,9 +148,10 @@ sources/
   accents.py      accent marks, accented letters, æ œ ß ð þ and similar
   symbols.py      money, legal marks, math, arrows, check and cross
   caps.py         capitals
+  fixed.py        Pisar Fixed: shares, narrows or redraws the letters above
   styles.py       derives bold and italic
   build.py        writes fonts/ and svg/
-tester/           Pisar specimen page
+tester/           specimen page for both families
 playground/       page for comparing any fonts
 tools/            proof sheets, lookalike screen, page builder
 tests/            automated checks and the glyph snapshot
@@ -156,11 +160,11 @@ reference/        comparison fonts, with their licenses
 
 - **Python is the source of truth.** `fonts/`, `svg/`, `tester/index.html` and `playground/index.html` are generated. Edits to an exported SVG are lost on the next build ([D4](#9-open-decisions)).
 - **No runtime dependencies.** Python is only a build tool. Apps and sites ship font files.
-- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 %` (`BOLD` in `glyphs.py`) and `© ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`). Those have their own bold drawings, so change both. Accent marks set their regular and bold weights together in `accents.py`. Always check bold, where small gaps close up first.
+- **Styles are derived.** A change to a regular glyph flows into all four styles, except for `0 %` (`BOLD` in `glyphs.py`) and `© ® ™ °` (`SYMBOLS_BOLD` in `symbols.py`). Those have their own bold drawings, so change both. Pisar Fixed has more of them, in `BOLD_REDRAWN` in `fixed.py`. A change to a letter it shares with Pisar changes both families. Accent marks set their regular and bold weights together in `accents.py`. Always check bold, where small gaps close up first.
 
 ## 7. Known issues
 
-Similarity scores come from `tools/similarity.py`. 100 means identical under blur, and lower is better. Fixed issues are removed and their numbers are not reused.
+Similarity scores come from `tools/similarity.py`, and the table is for Pisar. 100 means identical under blur, and lower is better. Fixed issues are removed and their numbers are not reused.
 
 | ID | Issue | Pisar | Franklin | Atkinson |
 |---|---|---|---|---|
@@ -176,6 +180,9 @@ Similarity scores come from `tools/similarity.py`. 100 means identical under blu
 - **K15. Bold `g` has a small flat corner inside its lower bowl.** It shows only at large sizes.
 - **K16. `+` and `×` are nearly identical under blur,** at 99.3 against 98.5 for Franklin and 98.2 for Atkinson. Shrinking `×` barely helps, because both are crosses of the same weight. `÷` scores 98.8 against `+`, between Franklin at 98.6 and Atkinson at 99.8.
 - **K17. Small unevenness in the symbols.** One stroke of `✕` is thicker than the other (112 and 92 units), which shows most in italic. The diagonal arrows sit 15 units off centre. In bold, vertical arrows are slightly thicker than horizontal ones (127 and 114 units). None of this shows at interface sizes.
+- **K19. `0` and `8` are close under blur,** at 99.2 in Pisar Fixed and 98.7 in Pisar, against 95.2 for Franklin and 97.1 for Atkinson. The lookalike tool doesn't track this pair yet.
+- **K20. Bold capitals with slanted feet can touch in Pisar Fixed,** such as `KX`, `XX` and `AA`. In regular they stay apart.
+- **K21. `Q` sits slightly low in both families.** Its top is 20 units below `O`.
 
 ## 8. Roadmap
 
@@ -214,9 +221,16 @@ None of the other 16 tracked pairs rose more than 0.3. Across all letters and fi
 
 See [section 10](#10-validation-plan). This has to happen before any public claim about accessibility.
 
-### M5. Fixed-width sibling
+### M5. Pisar Fixed
 
-A separate family, 4 units per character, sharing as many shapes as possible. `m w` need narrowing, and `i l` need slabs.
+A separate family in the same style, with every character 4 units (600) wide in all four styles. `sources/fixed.py` builds it from the current letters:
+
+- Characters that are already 4 units are shared with Pisar unchanged, except `0 8 – ĳ`. Narrow marks are centered.
+- Most wide letters and symbols are redrawn with the same pen, so strokes stay even. `™ ¶ ✓ ď` are squeezed instead. `f i j l r t I` are redrawn wider, to fill the space.
+- Narrowing `O` and `B` brought them close to the figures, so all four are redrawn. `O` is squarer and `B` fuller. `0` is narrower, and slightly thin at top and bottom. `8` has a wide foot and an open top. A smaller top scored better against `B` and `9`, but Robert found it hard to read (2026-12-30).
+- `i` has a flat top and no foot. A foot made it more like `1` and `I`. In [a 2010 study](https://doi.org/10.1075/idj.18.2.03bei) of people with typical sight, `i` with only a top slab was easier to identify from a distance than `i` with slabs at top and foot, but the difference was reliable in only one of two fonts, and it did not hold for letters shown very briefly. Without the foot, `i` scores slightly closer to `l` and `t`.
+
+Robert approved the shapes on 2026-12-30. The tests hold them to their own glyph snapshot and lookalike scores, and the specimen page and playground include them. Add box-drawing characters only if Robert wants it for terminals.
 
 ### M6. Release
 
@@ -226,7 +240,7 @@ A downloadable package. The awrylabs.com page is already live.
 
 Robert asked on 2026-12-29 for an interactive page for testing, comparing and learning about fonts, themed around old typewriters. It is `playground/index.html`, built from `template.html` by `tools/build_tester.py`.
 
-- **Compare:** up to four sheets, each with its own font and spacing. All show the same text, and typing on any of them changes it (Robert, 2026-12-29). Pisar, Libre Franklin and Atkinson Hyperlegible Next are included. Other fonts come from the visitor's computer, or from a file they open, which never leaves it.
+- **Compare:** up to four sheets, each with its own font and spacing. All show the same text, and typing on any of them changes it (Robert, 2026-12-29). Pisar, Pisar Fixed, Libre Franklin and Atkinson Hyperlegible Next are included. Other fonts come from the visitor's computer, or from a file they open, which never leaves it.
 - **Lookalikes:** the method of `tools/similarity.py` in the browser. Scores differ by up to about half a point because it works at a lower resolution.
 - **What a computer sees:** Tesseract.js 7.0.0, loaded only when someone presses a button, about 5 MB. Robert decided on 2026-12-29 to keep our own copy in `playground/tesseract/`, so the page loads nothing from any other site. The test doesn't run on a page opened from disk, because browsers block it there. It is framed as a test of computers, never of people, and names some of the fonts Tesseract was trained on.
 - **Catch the letter:** a game Robert approved on 2026-12-30. A letter shows for 0.2, 0.1 or 0.05 seconds, then random strokes cover it. It uses the fonts on the sheets at matching x-heights. Every font gets the same 12 letters, in mixed order, and font names stay hidden until the end. The answer keys use the device's own font, so they don't help a font being tested. It always uses regular, because not every font has a real bold or italic. A letter that stayed up too long is shown once more later, then left out of the score. Scores are kept in the browser and never sent, so we learn from them only if someone shares theirs. It is a game, not evidence about readers, and the page says so.
@@ -235,7 +249,6 @@ Robert asked on 2026-12-29 for an interactive page for testing, comparing and le
 - **Theme:** the typewriter stays around the samples. The page around it follows the project page, awrylabs.com/pisar.html: its colors, paper texture, and inked section headings, all copied in so nothing loads from another site. Its header and footer follow the other awryLabs apps: the name, an awryLabs link, and three links at the foot. `paper.webp` is our own work. The page stays off-white in dark mode, as the project page does. The worn ribbon is an effect that starts off.
 - **Address:** pisar.awrylabs.com, chosen by Robert on 2026-12-29 and live since then. `.github/workflows/publish.yml` runs the tests on every push to `main`, then publishes `playground/` without the template. The [privacy page](https://awrylabs.com/pisar/privacy/) says what the page saves and contacts, so it has to change if either does.
 - **Pictures:** `tools/proof.py` draws `icon.png`. `share.png`, shown when someone shares a link, is a 1200 by 630 screenshot of the page with its awryLabs link and controls hidden and the title changed to "Pisar font playground". Replace it by hand if the page's look changes.
-- Add Pisar Fixed when its shapes are approved.
 
 ## 9. Open decisions
 
@@ -280,7 +293,8 @@ These are Robert's. Don't settle them by default. D1, D2 and D3 are decided and 
   font-style: normal;
   font-display: swap;
 }
-/* repeat for Bold (700), Italic (400 italic) and BoldItalic (700 italic) */
+/* repeat for Bold (700), Italic (400 italic) and BoldItalic (700 italic).
+   For Pisar Fixed, use the PisarFixed files and font-family: "Pisar Fixed", monospace */
 body {
   font-family: "Pisar", sans-serif;
   font-synthesis: none; /* never fake a style */

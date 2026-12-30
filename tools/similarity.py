@@ -25,7 +25,7 @@ XHEIGHT_PX, BLUR = 100, 18
 
 def fonts():
     """Name -> plain TTF path. Reference WOFF2 files are unpacked to a temporary folder."""
-    found = {"This font": next((ROOT / "fonts/ttf").glob("*-Regular.ttf"))}
+    found = {f: ROOT / f"fonts/ttf/{f}-Regular.ttf".replace(" ", "") for f in ("Pisar", "Pisar Fixed")}
     tmp = Path(tempfile.mkdtemp())
     for name, key in (("Libre Franklin 500", "libre-franklin"), ("Atkinson Next 500", "atkinson-hyperlegible-next")):
         font = TTFont(next((ROOT / "reference" / key).glob("*.woff2")))

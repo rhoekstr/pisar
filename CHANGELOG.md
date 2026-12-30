@@ -4,6 +4,7 @@
 
 - **Calmer letters.** Pen flags, diamond dots, thorns and kicked feet are gone. `d p q þ` have flat feet, `6 9` have open tails, `5` has a wide flat top, `c` is more open, and dots are square.
 - **One set of capitals.** The Old English capitals are removed, along with the `calt` and `ss01` features that swapped them. The characters are the same, with 338 drawings per style instead of 459.
+- **Pisar Fixed,** a fixed-width family with the same characters in the same four styles, for code and tables. It is on the specimen page and in the playground.
 - **Letters easier to tell apart.** `e` is more open, `Q` has a longer tail, tall letters rise further above the capitals, the dots of `i j` sit higher, and `I` has wider bars.
 - The specimen page in `tester/` uses the off-white colors too.
 - `&` no longer runs into the letter after it, and bold `. , : ;` sit on the baseline.
@@ -16,7 +17,7 @@
 - **Catch the letter**, a game in the playground: a letter flashes, you say what it was, and you see which letters you mixed up in each font. Scores stay in the browser.
 - **A small book of letters** replaces the playground's history lessons: six spreads with real pages, from Gutenberg to a 1929 reading machine.
 - Contributor guide added in `CONTRIBUTING.md`.
-- The README's picture shows the current letters on off-white, and `tools/proof.py` now draws it.
+- The README's pictures show the current letters on off-white, and `tools/proof.py` now draws them.
 - `1 0 8 B a` redrawn to lower their lookalike scores. All five M1 targets are met in Regular. `t` and `1` became more alike.
 - Smoother joins in `r y m g @ V W K Y`. Lighter `M` and `N`.
 - More room in bold around the dots of `i j ! ?`, the dot in `0`, double quotes and `%`.

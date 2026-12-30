@@ -26,7 +26,9 @@ import similarity  # noqa: E402
 SNAPSHOT = Path(__file__).with_name("glyph_snapshot.json")
 PATHS = {s: ROOT / "fonts/ttf" / f"{M.FAMILY}-{s}.ttf".replace(" ", "") for s in build.STYLES}
 FONTS = {s: TTFont(p) for s, p in PATHS.items()}
+FIXED = {s: TTFont(ROOT / "fonts/ttf" / f"{M.FAMILY}Fixed-{s}.ttf".replace(" ", "")) for s in build.STYLES}
 each_style = pytest.mark.parametrize("style", build.STYLES)
+each_family = pytest.mark.parametrize("fonts", [FONTS, FIXED], ids=["Pisar", "Fixed"])
 
 
 def width(style, text):
@@ -63,14 +65,31 @@ def test_figures_share_one_width(style):
 
 
 @each_style
-def test_nothing_leaves_the_line_box(style):
-    glyf = FONTS[style]["glyf"]
+def test_fixed_widths_are_all_equal(style):
+    font = FIXED[style]
+    assert {w for w, _ in font["hmtx"].metrics.values()} == {4 * M.U}
+    assert font["post"].isFixedPitch and font["OS/2"].panose.bProportion == 9
+    assert font.getBestCmap().keys() == FONTS[style].getBestCmap().keys()
+
+
+@each_style
+@each_family
+def test_nothing_leaves_the_line_box(style, fonts):
+    glyf = fonts[style]["glyf"]
     bad = [
         g
         for g in glyf.keys()
         if getattr(glyf[g], "yMax", 0) > M.LINE_TOP or getattr(glyf[g], "yMin", 0) < M.LINE_BOTTOM
     ]
     assert not bad
+
+
+@each_style
+@each_family
+def test_no_letter_is_filled_in(style, fonts):
+    """Bold and italic have as many outlines as regular, so no hole has closed or gone missing."""
+    count = lambda font: {g: font["glyf"][g].numberOfContours for g in font.getGlyphOrder()}
+    assert count(fonts[style]) == count(fonts["Regular"])
 
 
 @each_style
@@ -85,25 +104,30 @@ def test_accented_letters(style):
 
 
 @each_style
-def test_style_linking(style):
+@each_family
+def test_style_linking(style, fonts):
     bold, italic = build.STYLES[style]
-    font = FONTS[style]
+    font = fonts[style]
     assert font["OS/2"].usWeightClass == (700 if bold else 400)
     assert bool(font["OS/2"].fsSelection & 0x20) == bool(font["head"].macStyle & 1) == bold
     assert bool(font["OS/2"].fsSelection & 0x01) == bool(font["head"].macStyle & 2) == italic
-    assert font["name"].getDebugName(1) == M.FAMILY and font["name"].getDebugName(2) == style
+    family = f"{M.FAMILY} Fixed" if fonts is FIXED else M.FAMILY
+    assert font["name"].getDebugName(1) == family and font["name"].getDebugName(2) == style
 
 
 @each_style
-def test_license_allows_embedding(style):
-    font = FONTS[style]
+@each_family
+def test_license_allows_embedding(style, fonts):
+    font = fonts[style]
     assert font["OS/2"].fsType == 0
     assert font["name"].getDebugName(13) == M.LICENSE and font["name"].getDebugName(14) == M.LICENSE_URL
 
 
 @each_style
 def test_fonts_match_the_sources(style, tmp_path):
-    assert build.build(style, tmp_path).read_bytes() == PATHS[style].read_bytes(), "run sources/build.py"
+    for family in build.FAMILIES:
+        built = build.build(style, tmp_path, family)
+        assert built.read_bytes() == (ROOT / "fonts/ttf" / built.name).read_bytes(), "run sources/build.py"
 
 
 @pytest.mark.parametrize("page", build_tester.PAGES)
@@ -149,7 +173,7 @@ def test_pages_match_the_templates_and_fonts(page):
 def test_glyph_shapes_match_snapshot():
     """Width, number of outlines and bounds: catches lost or stray pieces, such as half a brace or a speck."""
     now = {}
-    for style, font in FONTS.items():
+    for style, font in [*FONTS.items(), *((f"Fixed {s}", f) for s, f in FIXED.items())]:
         glyf = font["glyf"]
         now[style] = {
             g: [
@@ -167,11 +191,13 @@ def test_glyph_shapes_match_snapshot():
     assert {s: set(v) for s, v in now.items()} == {s: set(v) for s, v in saved.items()}
 
 
-def test_lookalikes_did_not_get_worse():
-    saved = json.loads(similarity.BASELINE.read_text())["This font"]["pairs"]
+@pytest.mark.parametrize("family", build.FAMILIES)
+def test_lookalikes_did_not_get_worse(family):
+    saved = json.loads(similarity.BASELINE.read_text())[family]["pairs"]
+    path = similarity.fonts()[family]
     worse = {
         p: (old, new)
         for p, old in saved.items()
-        if (new := round(float(similarity.similarity(PATHS["Regular"], *p)), 1)) > old + 0.3
+        if (new := round(float(similarity.similarity(path, *p)), 1)) > old + 0.3
     }
     assert not worse, f"more alike than the baseline (old, new): {worse}"

@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "sources"))
+from build import FAMILIES, STYLES  # noqa: E402
 from glyphs import G  # noqa: E402
 from metrics import FAMILY, U, VERSION  # noqa: E402
 
@@ -14,12 +15,21 @@ PAGES = ("tester", "playground")
 b64 = lambda path: base64.b64encode(path.read_bytes()).decode()
 
 
+def face(family, style):
+    """The CSS that loads one of our own fonts."""
+    bold, italic = STYLES[style]
+    file = ROOT / f"fonts/webfonts/{family}-{style}.woff2".replace(" ", "")
+    return (
+        f'@font-face{{font-family:"{family}";font-weight:{700 if bold else 400};'
+        f"font-style:{'italic' if italic else 'normal'};"
+        f'src:url(data:font/woff2;base64,{b64(file)}) format("woff2")}}'
+    )
+
+
 def placeholders():
     """What to put in place of each @@NAME@@ in the templates."""
-    file = FAMILY.replace(" ", "")
     values = dict(LF="500", AT="500", FAMILY=FAMILY, VERSION=f"{float(VERSION):g}")
-    for key, style in dict(FR="Regular", FB="Bold", FI="Italic", FX="BoldItalic").items():
-        values[key] = b64(ROOT / f"fonts/webfonts/{file}-{style}.woff2")
+    values["FACES"] = "\n".join(face(family, style) for family in FAMILIES for style in STYLES)
     for key, name in dict(LFF="libre-franklin", ATF="atkinson-hyperlegible-next").items():
         values[key] = b64(ROOT / f"reference/{name}/{name}-latin-500-normal.woff2")
     licenses = [ROOT / "OFL.txt", *sorted((ROOT / "reference").glob("*/OFL.txt"))]

@@ -1,6 +1,6 @@
 """Build every style: python sources/build.py
 
-Writes fonts/ttf, fonts/webfonts (WOFF2) and svg/<style>/. Those folders are generated, so
+Writes fonts/ttf, fonts/webfonts (WOFF2), svg/<style>/ and svg/fixed/<style>/. Those folders are generated, so
 never edit them by hand.
 """
 
@@ -23,11 +23,14 @@ from fontTools.ttLib.tables import ttProgram
 
 import metrics as M
 from accents import compose, move
+from fixed import FIXED, FIXED_BOLD, FIXED_RECIPES
 from glyphs import BOLD, G, RECIPES
 from pen import join, soften
 from styles import embolden, slant
 from symbols import ARROWS
 
+# family name: letters, drawings used only for bold, accented letters
+FAMILIES = {M.FAMILY: (G, BOLD, RECIPES), f"{M.FAMILY} Fixed": (FIXED, FIXED_BOLD, FIXED_RECIPES)}
 ROOT = Path(__file__).resolve().parent.parent
 STYLES = {"Regular": (False, False), "Bold": (True, False), "Italic": (False, True), "Bold Italic": (True, True)}
 ELLIPSIS = "…"  # set as three periods, so it matches "..." exactly
@@ -43,23 +46,24 @@ def svg_name(key):
     return name + "-cap" if key.isupper() else name
 
 
-def weigh(key, bold):
-    """The unsoftened drawing in regular or bold."""
-    path = G[key][1]
-    return embolden(BOLD.get(key, path), key) if bold else path
+def draw(key, bold, italic, family=M.FAMILY):
+    letters, bolds, recipes = FAMILIES[family]
 
+    def weigh(key):
+        """The unsoftened drawing in regular or bold."""
+        path = letters[key][1]
+        return embolden(bolds.get(key, path), key) if bold else path
 
-def draw(key, bold, italic):
-    width, path = G[key]
-    if key == ELLIPSIS:
-        step, period = draw(".", bold, italic)
+    width, path = letters[key]
+    if key == ELLIPSIS and path is None:
+        step, period = draw(".", bold, italic, family)
         return width, join(*(move(period, i * step) for i in range(3)))
-    if key in RECIPES:
-        path = compose(RECIPES[key], lambda base: weigh(base, bold), lambda base: G[base][0], bold)
+    if key in recipes:
+        path = compose(recipes[key], weigh, lambda base: letters[base][0], bold)
     elif path is None:
         return width, None
     else:
-        path = weigh(key, bold)
+        path = weigh(key)
     path = soften(path)
     if italic and key not in ARROWS:  # a slanted arrow would point somewhere else
         path = slant(path)
@@ -103,16 +107,17 @@ def write_svg(folder, key, width, path):
     )
 
 
-def build(style, out=ROOT):
+def build(style, out=ROOT, family=M.FAMILY):
     bold, italic = STYLES[style]
-    file = f"{M.FAMILY}-{style}".replace(" ", "")
-    svg = out / "svg" / style.replace(" ", "-").lower()
+    fixed = family != M.FAMILY
+    file = f"{family}-{style}".replace(" ", "")
+    svg = out / "svg" / ("fixed" if fixed else "") / style.replace(" ", "-").lower()
     for folder in (out / "fonts/ttf", out / "fonts/webfonts", svg):
         folder.mkdir(parents=True, exist_ok=True)
 
     order, cmap, glyphs, widths = [".notdef"], {}, {".notdef": notdef()}, {".notdef": 4 * M.U}
     for key in sorted(G):
-        width, path = draw(key, bold, italic)
+        width, path = draw(key, bold, italic, family)
         name = glyph_name(key)
         order.append(name)
         widths[name] = width
@@ -138,10 +143,10 @@ def build(style, out=ROOT):
     )
     fb.setupNameTable(
         dict(
-            familyName=M.FAMILY,
+            familyName=family,
             styleName=style,
-            uniqueFontIdentifier=f"{M.FAMILY} {style} {M.VERSION}",
-            fullName=f"{M.FAMILY} {style}",
+            uniqueFontIdentifier=f"{family} {style} {M.VERSION}",
+            fullName=f"{family} {style}",
             psName=file,
             version=f"Version {M.VERSION}",
             copyright=M.COPYRIGHT,
@@ -175,12 +180,15 @@ def build(style, out=ROOT):
         ulCodePageRange2=0,
     )
     fb.setupPost(
+        isFixedPitch=int(fixed),
         italicAngle=-M.ITALIC_ANGLE if italic else 0,
         underlinePosition=M.UNDERLINE_Y,
         underlineThickness=M.UNDERLINE_SIZE,
     )
     fb.setupMaxp()
     font = fb.font
+    if fixed:
+        font["OS/2"].panose.bFamilyType, font["OS/2"].panose.bProportion = 2, 9
     font["head"].macStyle = (1 if bold else 0) | (2 if italic else 0)
     font["head"].fontRevision = float(M.VERSION)
     font["head"].created = font["head"].modified = calendar.timegm(time.strptime(M.RELEASED, "%Y-%m-%d")) + 2082844800
@@ -191,15 +199,16 @@ def build(style, out=ROOT):
     web = TTFont(ttf, recalcTimestamp=False)
     web.flavor = "woff2"
     web.save(out / "fonts/webfonts" / f"{file}.woff2")
-    print(f"{style}: {len(order)} glyphs")
+    print(f"{family} {style}: {len(order)} glyphs")
     return ttf
 
 
 def main():
     for folder in ("fonts/ttf", "fonts/webfonts", "svg"):
         shutil.rmtree(ROOT / folder, ignore_errors=True)
-    for style in STYLES:
-        build(style)
+    for family in FAMILIES:
+        for style in STYLES:
+            build(style, family=family)
 
 
 if __name__ == "__main__":

@@ -40,19 +40,28 @@ def marks(g):
     }
 
 
-def arrow(length, both=False):
-    """Arrow pointing right, centred on (0, 0)."""
+def arrow(length, both=False, head=230):
+    """Arrow pointing right, centred on (0, 0). head: half the height of the arrowhead."""
     t = length / 2
-    head = [(t - 176, -46), (t - 295, -165), (t - 230, -230), (t, 0), (t - 230, 230), (t - 295, 165), (t - 176, 46)]
+    a, b = head + 65, head - 54
+    head = [
+        (t - b, -46),
+        (t - a, 65 - head),
+        (t - head, -head),
+        (t, 0),
+        (t - head, head),
+        (t - a, head - 65),
+        (t - b, 46),
+    ]
     tail = [(-x, -y) for x, y in head] if both else [(-t, 46), (-t, -46)]
     return poly(*head, *tail)
 
 
-def pointing(deg, units=4, length=680, both=False):
+def pointing(deg, units=4, length=680, both=False, head=230):
     """An arrow turned by deg, centred in its width and at half the capital height."""
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     cx, cy = units * U / 2, CAP / 2
-    return units, remap(arrow(length, both), lambda x, y: (cx + x * c - y * s, cy + x * s + y * c))
+    return units, remap(arrow(length, both, head), lambda x, y: (cx + x * c - y * s, cy + x * s + y * c))
 
 
 ARROWS = {
@@ -69,8 +78,8 @@ ARROWS = {
 }
 
 
-def badge(letter, size, v, h):
-    return join(oval(450, 360, 376, 372, v=v, h=h), inset(CAPITALS[letter][1], size, 450, 360))
+def badge(letter, size, v, h, x=450, r=376):
+    return join(oval(x, 360, r, r - 4, v=v, h=h), inset(CAPITALS[letter][1], size, x, 360))
 
 
 def trademark(x, v, h):

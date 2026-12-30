@@ -12,10 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f3ede0">
 <style>
-@font-face{font-family:"Pisar";font-weight:400;font-style:normal;src:url(data:font/woff2;base64,@@FR@@) format("woff2")}
-@font-face{font-family:"Pisar";font-weight:700;font-style:normal;src:url(data:font/woff2;base64,@@FB@@) format("woff2")}
-@font-face{font-family:"Pisar";font-weight:400;font-style:italic;src:url(data:font/woff2;base64,@@FI@@) format("woff2")}
-@font-face{font-family:"Pisar";font-weight:700;font-style:italic;src:url(data:font/woff2;base64,@@FX@@) format("woff2")}
+@@FACES@@
 @font-face{font-family:"Libre Franklin";font-weight:500;src:url(data:font/woff2;base64,@@LFF@@) format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible Next";font-weight:500;src:url(data:font/woff2;base64,@@ATF@@) format("woff2")}
 
@@ -195,7 +192,7 @@ input[type=range]{appearance:auto}
 <section class="band computer"><div class="in">
 <h2>What a computer sees</h2>
 <p>This test says nothing about human readers. It draws your fonts very small, hands the picture to a text recognition program called Tesseract, and shows what the program thinks it read. That matters for scanned forms, receipts and search.</p>
-<p>It isn't a fair race. The list of training fonts for Tesseract's English model includes Arial, Times New Roman and Courier New, so they start ahead. Pisar, Libre Franklin and Atkinson Hyperlegible Next aren't on it. The program also guesses from common words, so random letters are the harder test.</p>
+<p>It isn't a fair race. The list of training fonts for Tesseract's English model includes Arial, Times New Roman and Courier New, so they start ahead. Pisar, Pisar Fixed, Libre Franklin and Atkinson Hyperlegible Next aren't on it. The program also guesses from common words, so random letters are the harder test.</p>
 <div class="setup">
 <label for="ocrText">Text to read<select id="ocrText"><option value="random">Random lookalikes</option><option value="words">Everyday sentences</option><option value="own">Your text, first 200 letters</option></select></label>
 <label for="ocrSize">Height of a small x: <output id="ocrSizeOut"></output> pixels<input type="range" id="ocrSize" min="4" max="24" value="8"></label>
@@ -227,7 +224,7 @@ input[type=range]{appearance:auto}
 <footer class="band"><div class="in">
 <nav aria-label="More about Pisar"><a href="https://awrylabs.com/pisar.html">About Pisar</a><a href="https://awrylabs.com/pisar/privacy/">Privacy</a><a href="https://github.com/rhoekstr/pisar">Source on GitHub</a></nav>
 <p>Pisar is a draft, version @@VERSION@@. It hasn't been tested with low-vision readers, so nothing here shows that it helps them.</p>
-<p class="note">Pisar, Libre Franklin and Atkinson Hyperlegible Next are included under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Libre Franklin is Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Atkinson Hyperlegible Next is Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Other fonts are used from your computer and aren't part of this page. Text recognition is by <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>, under the Apache License 2.0. The <a href="tesseract/LICENSES.txt">other licences</a> cover the libraries inside it. The old pages in the booklet are free to use, and <a href="https://github.com/rhoekstr/pisar/blob/main/playground/booklet/README.md">their sources are listed on GitHub</a>.</p>
+<p class="note">Pisar, Pisar Fixed, Libre Franklin and Atkinson Hyperlegible Next are included under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Libre Franklin is Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Atkinson Hyperlegible Next is Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Other fonts are used from your computer and aren't part of this page. Text recognition is by <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>, under the Apache License 2.0. The <a href="tesseract/LICENSES.txt">other licences</a> cover the libraries inside it. The old pages in the booklet are free to use, and <a href="https://github.com/rhoekstr/pisar/blob/main/playground/booklet/README.md">their sources are listed on GitHub</a>.</p>
 </div></footer>
 
 <script>
@@ -238,7 +235,8 @@ const PISAR=new Set(Object.keys(@@UNITS@@));
 
 // ---- fonts. "single" fonts have one style here, so bold and italic are left off rather than faked
 const FONTS=[
- {id:'pisar',name:'Pisar',css:'Pisar',group:'Included'},
+ {id:'pisar',name:'Pisar',css:'Pisar',group:'Included',ours:true},
+ {id:'fixed',name:'Pisar Fixed',css:'Pisar Fixed',group:'Included',ours:true},
  {id:'franklin',name:'Libre Franklin',css:'Libre Franklin',group:'Included',single:500},
  {id:'atkinson',name:'Atkinson Hyperlegible Next',css:'Atkinson Hyperlegible Next',group:'Included',single:500},
  ...[['arial','Arial','ArialMT'],['helvetica','Helvetica'],['times','Times New Roman','TimesNewRomanPSMT'],['georgia','Georgia'],['verdana','Verdana'],['courier','Courier New','CourierNewPSMT'],['typewriter','American Typewriter','AmericanTypewriter'],['comic','Comic Sans MS','ComicSansMS'],['trebuchet','Trebuchet MS','TrebuchetMS'],['calibri','Calibri'],['segoe','Segoe UI','SegoeUI'],['roboto','Roboto','Roboto-Regular'],['consolas','Consolas'],['menlo','Menlo','Menlo-Regular'],['dyslexic','OpenDyslexic','OpenDyslexic-Regular']]
@@ -249,7 +247,7 @@ const cssFont=(f,px,s=state)=>`${s.italic&&!f.single?'italic ':''}${f.single||(s
 const xHeight=f=>{if(!f.x){ctx.font=`${f.single||400} 1000px "${f.css}", sans-serif`;f.x=ctx.measureText('x').actualBoundingBoxAscent/1000||.5}return f.x};
 // A letter the font lacks comes from the fallback, so it changes size when the fallback does
 const lacks=(f,ch)=>{
- if(f.id==='pisar')return!PISAR.has(ch);
+ if(f.ours)return!PISAR.has(ch);
  const size=other=>{ctx.font=`${f.single||400} 100px "${f.css}", ${other}`;const m=ctx.measureText(ch);return`${m.width} ${m.actualBoundingBoxAscent}`};
  return size('serif')!==size('monospace');
 };
@@ -637,7 +635,7 @@ const SRC={
  franklin:['Wikipedia, Franklin Gothic','https://en.wikipedia.org/wiki/Franklin_Gothic'],
  variable:['Wikipedia, Variable font','https://en.wikipedia.org/wiki/Variable_font'],
  braille:['Braille Institute','https://www.brailleinstitute.org/freefont/']};
-const FIXED=['courier','menlo','consolas'],TYPED=['courier','typewriter','menlo','consolas','franklin'],SERIF=['times','georgia','franklin'],SANS=['arial','helvetica','roboto','franklin'];
+const FIXED=['courier','menlo','consolas','fixed'],TYPED=['courier','typewriter','menlo','consolas','fixed'],SERIF=['times','georgia','franklin'],SANS=['arial','helvetica','roboto','franklin'];
 // [topic, title, text, sources, setup, page]. Lessons with a page from an old book go in the booklet
 const close=(src,w,h,alt)=>el('img',{className:'detail',src:`booklet/${src}-close.webp`,width:w,height:h,loading:'lazy',alt,style:w<500?'width:170px':''});
 const live=(id,text,bold)=>{const f=font(id),p=el('p',{className:'live'},el('small',{textContent:f.name+(bold?' Bold':'')}),text);p.style.fontFamily=`"${f.css}"`;p.style.fontWeight=f.single||(bold?700:400);return p};

@@ -292,9 +292,9 @@ SPECIAL["Ð"] = SPECIAL["Đ"]
 COMMA = "ĢĶķĻļŅņŖŗȘșȚț"  # Unicode calls some of these cedillas, but they are drawn with a comma
 
 
-def recipes(glyphs):
-    """glyphs: the letters already drawn, as in G."""
-    found = dict(SPECIAL)
+def recipes(glyphs, special=SPECIAL, top=TOP, foot=FOOT, ogoneks=OGONEK):
+    """glyphs: the letters already drawn, as in G. The rest say where marks sit on them."""
+    found = dict(special)
     for char in [chr(c) for c in range(0xC0, 0x180)] + list("ȘșȚț"):
         parts = unicodedata.normalize("NFD", char)
         if char in found or len(parts) != 2:
@@ -302,13 +302,13 @@ def recipes(glyphs):
         base, accent = parts
         base = {"i": "ı", "j": "ȷ"}.get(base, base) if accent not in "\u0327\u0328" else base
         if accent == "\u0328":
-            mark = (deep_ogonek if base == "e" else ogonek, OGONEK[base], 0)
+            mark = (deep_ogonek if base == "e" else ogonek, ogoneks[base], 0)
         elif char in COMMA:
-            mark = (comma_below, FOOT[base], 0)
+            mark = (comma_below, foot[base], 0)
         elif accent == "\u0327":
-            mark = (cedilla, FOOT[base], 0)
+            mark = (cedilla, foot[base], 0)
         else:
-            mark = (ABOVE[accent], TOP[base], HIGH if base.isupper() else LOW)
+            mark = (ABOVE[accent], top[base], HIGH if base.isupper() else LOW)
         found[char] = (glyphs[base][0] // U, base, mark)
     return found
 
@@ -320,5 +320,5 @@ def compose(recipe, letter, width, bold):
     for base in bases:
         parts.append(move(letter(base), x))
         x += width(base)
-    slim = 0.84 if bases in ("ı", "ȷ") else 1  # i and j are narrow, so their marks are too
+    slim = 0.84 if bases in ("ı", "ȷ") and x < 4 * U else 1  # Pisar's i and j are narrow, so their marks are too
     return join(*parts, *(move(drawing(bold), x, y, slim) for drawing, x, y in marks))

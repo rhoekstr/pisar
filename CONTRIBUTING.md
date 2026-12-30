@@ -33,28 +33,28 @@ On Windows, use `python` instead of `python3`, and activate with `.venv\Scripts\
 |---|---|
 | `python sources/build.py` | Builds `fonts/` and `svg/` |
 | `python tools/build_tester.py` | Builds `tester/index.html` and `playground/index.html` |
-| `python tools/proof.py` | Draws the proof sheets and the README's picture in `docs/images/`, and the playground's icon |
-| `python tools/proof.py "Some text"` | Draws your own text in all four styles, in `docs/images/custom.png` |
+| `python tools/proof.py` | Draws the proof sheets and the README's pictures in `docs/images/`, and the playground's icon |
+| `python tools/proof.py "Some text"` | Draws your own text in all four styles, in `docs/images/custom.png` and, for Pisar Fixed, `custom-fixed.png` |
 | `python -m pytest` | Runs the tests |
 | `python tools/similarity.py` | Scores how alike letters look, beside two other fonts |
-| `fontbakery check-universal fonts/ttf/*.ttf` | Checks the font files |
+| `fontbakery check-universal fonts/ttf/Pisar-*.ttf` | Checks Pisar's font files. Run it again with `PisarFixed-*.ttf` |
 
 ## Rules
 
 - Don't edit `fonts/`, `svg/`, `tester/index.html` or `playground/index.html` by hand. They are generated.
-- Every width is a whole number of grid units and is the same in all four styles.
+- Every width is a whole number of grid units and is the same in all four styles. In Pisar Fixed, every character is 4 units wide.
 - Don't copy outlines from another font, including the ones in `reference/`.
 - Don't describe the font as proven to help people with low vision. It hasn't been tested with any.
 - The playground must not load anything from another site.
 
 ## Changing a letter
 
-1. Run `python tools/proof.py "Your letters"` and keep a copy of `docs/images/custom.png` as the "before" picture. The next run overwrites it, and git ignores it.
-2. Edit the letter in `sources/`. For a shape that must read as one piece, use `outline()` with a single contour instead of joining parts. `0 % © ® ™ °` have their own bold drawings, so change those too.
+1. Run `python tools/proof.py "Your letters"` and keep copies of the two pictures it makes as the "before". The next run overwrites them, and git ignores them.
+2. Edit the letter in `sources/`. For a shape that must read as one piece, use `outline()` with a single contour instead of joining parts. `0 % © ® ™ °` have their own bold drawings, so change those too. Pisar Fixed redraws some letters in `sources/fixed.py` and takes the rest from Pisar, so check both families. Its own bold drawings are in `BOLD_REDRAWN` there.
 3. Build the fonts, then the pages, then run the tests. Two of them can fail because of your change:
    - **Snapshot:** a letter's width, edges or number of outlines changed. This is expected. It doesn't notice smaller changes, so a pass doesn't mean nothing moved.
    - **Lookalikes:** two letters became more alike. Try to redraw before accepting it.
-4. **Look at it.** Open `tester/index.html`, zoom in until the letter is about 400 px tall, and check all four styles. Numbers miss things: one edit deleted the upper half of the curly braces, and only a look at the page caught it.
+4. **Look at it.** Open `tester/index.html`, zoom in until the letter is about 400 px tall, and check all four styles, then again with Fixed width on. Numbers miss things: one edit deleted the upper half of the curly braces, and only a look at the page caught it.
 5. Check bold most carefully. Most bold letters are made by growing the outline, so narrow gaps close and thin tips turn into nubs.
 6. When it looks right, accept the new shape with `UPDATE_SNAPSHOT=1 python -m pytest`. In PowerShell, run `$env:UPDATE_SNAPSHOT=1` first, then `python -m pytest`, then `Remove-Item Env:UPDATE_SNAPSHOT`.
 7. If the lookalike scores changed, save them with `python tools/similarity.py --save`. If a pair became more alike, say so in the pull request, because saving stops the test from flagging it.
@@ -67,13 +67,14 @@ The published fonts are built on a Mac. Other systems may round some points diff
 A good one:
 
 - does one thing, and says why
-- shows before and after pictures in all four styles, if a letter changed
+- shows before and after pictures in all four styles of each family it affects, if a letter changed
 - passes the tests (run them yourself, because they don't run on pull requests yet)
 - has a line in `CHANGELOG.md`
 
-FontBakery should report only these:
+Run FontBakery on one family at a time, because it reports two together as a naming error. It should report only these:
 
-- a warning about missing kerning, which is intended
+- a warning about missing kerning in Pisar, which is intended
+- a warning that `numberOfHMetrics` is 1 in Pisar Fixed, because fontTools stores a width shared by every character only once
 - a request to check `ď ľ Ľ ť` by eye (`decomposed-outline`)
 - an error on `fontdata_namecheck`, only when that site can't be reached
 

@@ -1,14 +1,14 @@
-"""Render proof sheets, the README's picture and the playground's icon: python tools/proof.py ["Your own text"]
+"""Render proof sheets, the README's pictures and the playground's icon: python tools/proof.py ["Your own text"]
 
 Pictures go in docs/images, and the icon in playground/. With text, only writes
-docs/images/custom.png, showing it in all four styles. Look at the pictures:
+custom.png and custom-fixed.png there, showing it in all four styles. Look at the pictures:
 several past bugs (half a curly brace missing, specks under the ampersand) passed every number.
 """
 
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/images"
@@ -18,24 +18,26 @@ SCALE = 4  # draw large, then shrink: Pillow's own hinting nudges letter widths 
 PAPER, CARD, INK, SOFT, RED, LINE = "#f3ede0", "#fffdf8", "#26211d", "#5c534a", "#9c3328", "#d8d5d0"
 
 
-def load(style, size):
-    return ImageFont.truetype(str(next((ROOT / "fonts/ttf").glob(f"*-{style}.ttf"))), size)
+def load(style, size, family="Pisar"):
+    return ImageFont.truetype(str(ROOT / f"fonts/ttf/{family}-{style}.ttf"), size)
 
 
-def sheet(name, rows, width=1700, pad=30):
+def sheet(name, rows, width=1700, pad=30, family="Pisar", paper=None, ink=None):
     """rows: (style, size, text)."""
     width, pad, rows = width * SCALE, pad * SCALE, [(st, size * SCALE, t) for st, size, t in rows]
     height = sum(int(size * 1.25) for _, size, _ in rows) + 2 * pad
     image = Image.new("L", (width, height), 255)
     draw, y = ImageDraw.Draw(image), pad
     for style, size, text in rows:
-        font = load(style, size)
+        font = load(style, size, family)
         if font.getlength(text) + 2 * pad > width:
             print(f"warning: {name}: '{text[:20]}...' is cut off at the right edge")
         draw.text((pad, y), text, font=font, fill=0)
         y += int(size * 1.25)
     OUT.mkdir(parents=True, exist_ok=True)
     image = image.reduce(SCALE)
+    if paper:
+        image = ImageOps.colorize(image, ink, paper)
     image.save(OUT / f"{name}.png")
     print(f"docs/images/{name}.png")
 
@@ -123,9 +125,24 @@ WORDS = (
     "Árvíztűrő tükörfúrógép  Þórður  İstanbul, Iğdır  Ștefan și Țara",
 )
 
+FIXED = (
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "abcdefghijklmnopqrstuvwxyz",
+    "0123456789 .,:;!?'\"()[]{}/\\|",
+    "+=<>*#$%&@^~`-_ €£¥©®™→←✓✕",
+)
+CODE = (
+    ("Bold", "Item           Code            Qty     Price"),
+    ("Regular", "Paper          PA4-0O8          12     $4.50"),
+    ("Regular", "Ribbon         RB-18B            3    $11.75"),
+    ("Italic", "# lookalikes: Il1 O0 B8 S5 rn m"),
+    ("Regular", "if x1 - x0 <= 80: return a[i] + b[j] / 1.08"),
+)
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        sheet("custom", [(s, 90, sys.argv[1]) for s in STYLES])
+        for name, family in (("custom", "Pisar"), ("custom-fixed", "PisarFixed")):
+            sheet(name, [(s, 90, sys.argv[1]) for s in STYLES], family=family)
     else:
         sheet("capitals", [(s, 130, t) for s in STYLES for t in CAPS])
         sheet("lowercase-figures", [(s, 130, t) for s in STYLES for t in LOWER])
@@ -136,5 +153,8 @@ if __name__ == "__main__":
         sheet("accents", [(s, 100, t) for s in STYLES for t in ACCENTS], width=1950)
         sheet("accented-capitals", [(s, 100, t) for s in STYLES for t in ACCENTED_CAPS], width=1850)
         sheet("accented-words", [(s, 64, t) for s in STYLES for t in WORDS], width=2150)
+        sheet("fixed", [(s, 100, t) for s in STYLES for t in FIXED], width=1750, family="PisarFixed")
+        rows = [(s, 76, t) for s, t in CODE]
+        sheet("fixed-sample", rows, width=2260, pad=120, family="PisarFixed", paper=PAPER, ink=INK)
         text = "Save Changes  Quick Export  Il1 O0 B8 S5 rn m  57 of 75"
         sheet("text-sizes", [(s, size, text) for size in (44, 28, 18, 14) for s in STYLES], width=1500)
