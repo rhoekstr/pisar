@@ -169,39 +169,39 @@ input[type=range]{appearance:auto}
 <label for="ink">Ribbon<select id="ink"><option value="black">Black on white</option><option value="red">Red on white</option><option value="reversed">White on black</option></select></label>
 </div>
 <p class="status" id="status" role="status"></p>
-<p class="note" style="margin-top:14px">Blur stands in for seeing less sharply. It doesn't imitate central or side vision loss, and it can't tell you whether a person will read a font well.</p>
+<p class="note" style="margin-top:14px">Blur stands in for seeing less sharply. Central and side vision loss have other effects.</p>
 <input type="file" id="file" accept=".ttf,.otf,.woff,.woff2" hidden>
 </div></section>
 <div class="rule"></div>
 <section class="band"><div class="in">
 <h2>Which letters blur together?</h2>
-<p>One letter is printed in red and the other in blue, sharp on the left and blurred on the right. The score is how much of their blurred ink overlaps. 100 means identical, so lower is better. It compares shapes, not people.</p>
+<p>One letter is printed in red and the other in blue, sharp on the left and blurred on the right. The score is how much of their blurred ink overlaps. 100 means identical, so lower is better.</p>
 <div class="pairs" id="pairs" role="group" aria-label="Letters to compare"></div>
 <div class="cols look" id="look"></div>
 </div></section>
 <div class="rule"></div>
 <section class="band"><div class="in">
 <h2>Catch the letter</h2>
-<p>A letter shows for a split second. Press or type the one you saw, capitals and all, and guess if you aren't sure. You find out right away. Replay shows the same letter again, but only answers from the first look score. Every game picks new letters. It uses the fonts on your sheets, in regular and in mixed order, and tells you at the end which font was which.</p>
+<p>A letter shows for a split second. Press or type the one you saw, capitals and all, or your best guess. You find out right away. Replay shows the same letter again, but only answers from the first look score. Every game picks new letters. It uses the fonts on your sheets, in regular and in mixed order, and tells you at the end which font was which.</p>
 <div class="setup" style="max-width:500px"><label for="level">Speed<select id="level"></select></label><label for="turns">Turns<select id="turns"><option>12<option selected>24<option>36<option>48<option>60</select></label></div>
 <div class="go"><button class="push" id="playGo" type="button">Start</button></div>
 <p class="status" id="playStatus" role="status" tabindex="-1"></p>
 <div class="game" id="game" role="group" aria-label="Catch the letter" tabindex="-1" hidden><canvas id="stage" role="img" aria-label="A letter flashes here"></canvas><p id="verdict" role="status"></p><div class="go"><button class="push" id="replay" type="button">Replay</button><button class="push" id="next" type="button" aria-describedby="verdict">Next</button></div><div class="letters" id="letters"></div></div>
 <div id="playOut"></div>
-<p class="note">This is a game, not a study. Practice, tiredness, your screen and how well you know a font all change the score. Scores stay in this browser.</p>
+<p class="note" style="margin-top:14px">Practice, tiredness, your screen and how well you know a font all affect your score. Scores stay in this browser.</p>
 </div></section>
 <div class="rule"></div>
 <section class="band computer"><div class="in">
 <h2>What a computer sees</h2>
-<p>This test says nothing about human readers. It draws your fonts very small, hands the picture to a text recognition program called Tesseract, and shows what the program thinks it read. That matters for scanned forms, receipts and search.</p>
-<p>It isn't a fair race. The list of training fonts for Tesseract's English model includes Arial, Times New Roman and Courier New, so they start ahead. Pisar, Pisar Fixed, Libre Franklin and Atkinson Hyperlegible Next aren't on it. The program also guesses from common words, so random letters are the harder test.</p>
+<p>This test draws your fonts very small, hands the picture to a text recognition program called Tesseract, and shows what the program thinks it read. That matters for scanned forms, receipts and search.</p>
+<p>Some fonts have a head start, because Tesseract's English model was trained on them. Its list includes Arial, Times New Roman, Courier New, Georgia and Verdana. The four included fonts are new to it. The program also guesses from common words, so random letters are the harder test.</p>
 <div class="setup">
 <label for="ocrText">Text to read<select id="ocrText"><option value="random">Random lookalikes</option><option value="words">Everyday sentences</option><option value="own">Your text, first 200 letters</option></select></label>
 <label for="ocrSize">Height of a small x: <output id="ocrSizeOut"></output> pixels<input type="range" id="ocrSize" min="4" max="24" value="8"></label>
 <label for="ocrBlur">Blur in the picture: <output id="ocrBlurOut"></output> pixels<input type="range" id="ocrBlur" min="0" max="3" step="0.25" value="0"></label>
 </div>
 <div class="go"><button class="push" id="ocrRun" type="button">Read it</button><button class="push" id="ocrSweep" type="button">Try seven sizes</button></div>
-<p class="note" style="margin-top:14px">The first run downloads about 5 MB from this site. The reading then happens in your browser. Your text and font files aren't sent anywhere.</p>
+<p class="note" style="margin-top:14px">The first run downloads about 5 MB from this site. The reading happens in your browser, and your text and font files stay on this device.</p>
 <progress id="ocrBar" max="1" value="0" hidden></progress>
 <p class="status" id="ocrStatus" role="status"></p>
 <div id="computerOut"></div>
@@ -225,8 +225,8 @@ input[type=range]{appearance:auto}
 
 <footer class="band"><div class="in">
 <nav aria-label="More about Pisar"><a href="https://awrylabs.com/pisar.html">About Pisar</a><a href="https://awrylabs.com/pisar/privacy/">Privacy</a><a href="https://github.com/rhoekstr/pisar">Source on GitHub</a></nav>
-<p>Pisar is a draft, version @@VERSION@@. It hasn't been tested with low-vision readers, so nothing here shows that it helps them.</p>
-<p class="note">Pisar, Pisar Fixed, Libre Franklin and Atkinson Hyperlegible Next are included under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Libre Franklin is Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Atkinson Hyperlegible Next is Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Other fonts are used from your computer and aren't part of this page. Text recognition is by <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>, under the Apache License 2.0. The <a href="tesseract/LICENSES.txt">other licences</a> cover the libraries inside it. The old pages in the booklet are free to use, and <a href="https://github.com/rhoekstr/pisar/blob/main/playground/booklet/README.md">their sources are listed on GitHub</a>.</p>
+<p>Pisar is a draft, version @@VERSION@@. It is meant to stay readable for people with low vision. Testing it with readers is still to come.</p>
+<p class="note">Pisar, Pisar Fixed, Libre Franklin and Atkinson Hyperlegible Next are included under the <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Libre Franklin is Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin). Atkinson Hyperlegible Next is Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Other fonts come from your computer. Text recognition is by <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>, under the Apache License 2.0. The <a href="tesseract/LICENSES.txt">other licenses</a> cover the libraries inside it. The old pages in the booklet are free to use, and <a href="https://github.com/rhoekstr/pisar/blob/main/playground/booklet/README.md">their sources are listed on GitHub</a>.</p>
 </div></footer>
 
 <script>
@@ -490,7 +490,7 @@ function mixups(steps){
 }
 const meter=n=>{const i=el('i');i.style.width=n+'%';return el('span',{className:'bar'},i)};
 async function run(job){
- if(location.protocol==='file:')return tell('This test needs the page to come from a website, because browsers block it on a page opened from your disk. Everything else here still works.');
+ if(location.protocol==='file:')return tell('This test runs on the website, pisar.awrylabs.com. Everything else works here too.');
  const text=READ[$('ocrText').value]();
  if(!text.trim())return tell('There is no text to read. Type some on a sheet at the top of the page.');
  const fonts=state.slots.map(s=>font(s.f)),style={bold:state.bold,italic:state.italic};  // keys pressed during a run don't change it
@@ -602,7 +602,7 @@ $('playGo').onclick=async e=>{
   while((round.saw=await pressed())==='replay'){round.replayed=true;show('ready',false);await flash(round,ms,x,me);if(game!==me)return;show('ready',true)}
   show('ready',false);show('answered',true);done.push(round);count(done.length);
   const right=round.saw===round.ch,mark=on=>keys.forEach((ch,i)=>{$('letters').children[i].className=on&&ch===round.ch?'yes':on&&ch===round.saw?'no':''});
-  mark(true);put(round,x);tell(right?`Right, ${spoken(round.ch)}.${round.replayed?" It doesn't score after a replay.":''}`:`It was ${spoken(round.ch)}. You chose ${spoken(round.saw)}.`);
+  mark(true);put(round,x);tell(right?`Right, ${spoken(round.ch)}.${round.replayed?" Only first looks score.":''}`:`It was ${spoken(round.ch)}. You chose ${spoken(round.saw)}.`);
   $('next').textContent=rounds.length?'Next':'See results';$('next').focus({preventScroll:true});
   // Next pressed during a replay counts as soon as the replay ends
   while(!me.next&&await pressed()==='replay'){await flash(round,ms,x,me);if(game!==me)return;put(round,x)}
@@ -673,7 +673,7 @@ const L=[
   {src:'gutenberg',w:900,h:1344,alt:'A page of dense black type in two columns, opening with three lines in red and a large initial in red and blue.',note:'The first page of the Gutenberg Bible, from the copy at the Library of Congress.',more:()=>[close('gutenberg',720,320,'Three lines of tightly packed blackletter: Frater ambrosius, tua michi munus-, cula perferens detulit.')]}],
  ['History','The s that looked like an f','William Caslon made type in London, and sheets like this showed printers what they could buy. Find the first word under "French Cannon", shown larger here. It is Quousque, but its s looks like an f. That is a long s, the usual s in the middle of a word at the time. Only the crossbar tells it from an f, and here that is a nub on one side. It vanished from new typefaces in the 1790s.',['caslon','caslonDate','longs'],{text:'Quou\u017fque\nfold \u017fold',fonts:[['georgia','times','franklin'],['times','courier','atkinson']],size:56,blur:1.5},
   {src:'caslon',w:900,h:1182,alt:'A large printed sheet crowded with samples of type in many sizes, with roman and italic letters, blackletter, Greek, Hebrew and Arabic.',note:'A Specimen by William Caslon. The sheet says 1734, but it was issued with an encyclopedia from 1738 on. Its largest letters are probably the work of an earlier typefounder, Joseph Moxon.',more:()=>[close('caslon',715,129,'Quousque tan-, printed with a long s that looks like an f.')]}],
- ['History','The gothic behind Pisar','American Type Founders issued Franklin Gothic in 1902, designed by Morris Fuller Benton. In American printing, "gothic" meant a plain letter without serifs. In this 1912 catalog, the largest size cost $15.75: $9.60 for the capitals and $6.15 for the small letters. Libre Franklin is a modern open version. Pisar borrows the sturdy build, but not the outlines.',['atf','franklin'],{text:'THE Dog\nCat RUNS\nKINGS Dine',fonts:[['franklin'],['pisar']],size:52,bold:true},
+ ['History','The gothic behind Pisar','American Type Founders issued Franklin Gothic in 1902, designed by Morris Fuller Benton. In American printing, "gothic" meant a plain letter without serifs. In this 1912 catalog, the largest size cost $15.75: $9.60 for the capitals and $6.15 for the small letters. Libre Franklin is a modern open version. Pisar borrows the sturdy build and has its own outlines.',['atf','franklin'],{text:'THE Dog\nCat RUNS\nKINGS Dine',fonts:[['franklin'],['pisar']],size:52,bold:true},
   {src:'franklin',w:900,h:1495,alt:'A catalog page headed Franklin Gothic. Heavy plain letters shrink line by line: THE Dog, Cat RUNS, KINGS Dine, Made BRICKS, PUMAS LEAPING, Demands Regular, ANCIENT MANSION, Special Employment.',note:'Page 738 of the American Specimen Book of Type Styles, 1912.',more:()=>[live('franklin','Cat RUNS'),live('pisar','Cat RUNS',true)]}],
  ['History','The faked letter','This 1912 page looks typed, but it was printed in bulk. American Type Founders sold metal copies of typewriter letters, so that an advertisement could pass for a personal note. The customer\'s name was then typed in with a matching ribbon. The trick works because a typewriter moves the same distance after every key. So i gets long slabs to fill its space, and m is squeezed. Pisar sits in between: most of its letters take 2 to 6 steps of one grid.',['atfTyped'],{text:'Million\nMinimum\nBilling',fonts:[FIXED,['pisar'],SANS],size:56},
   {src:'typed',w:900,h:1446,alt:'A letter in purple typewriter type that begins: To Mr. Hustling Printer, Located Anywhere. Below it are the characters sold in the font, headed Silk Remington Typewriter.',note:'Page 850 of the American Specimen Book of Type Styles, 1912.',more:()=>[close('typed',1000,59,'The words Imitation typewritten letters, in purple type with every letter equally wide.')]}],
@@ -688,7 +688,7 @@ const L=[
  ['Accessibility','Let people change it','The web accessibility guidelines don\'t name a good font. They ask that text can double in size, and that nothing breaks when a reader adds space between lines, letters and words. The second sheet uses the letter and word spacing from that test.',['wcag'],{text:PRESETS[4][1],fonts:[['pisar'],['pisar']],spacing:['normal','wcag'],size:30,lead:1.5}],
  ['Readability','The same size isn\'t the same size','Both sheets are set at the same point size, but one looks bigger. Its small letters fill more of the space. That height is called the x-height, and it says more about how large text looks than the point size does. Press Match x-height to even them up.',['legge'],{text:'same size, honest\nHamburger 12',fonts:[SERIF,['verdana','atkinson']],size:44,match:false}],
  ['Readability','Bigger helps, up to a point','Below a certain size, reading slows sharply. Above it, speed levels off across about a tenfold range of sizes. At 40 cm from the page, that range starts at a small x about 1.4 mm tall. The figures are for people with typical sight, and people with low vision often need more. Drag Size down until you slow down.',['legge'],{text:PRESETS[2][1],fonts:[SERIF,SANS],size:16,lead:1.45}],
- ['Readability','Do serifs help?','Researchers drew one font with no serifs, small serifs and larger ones, keeping the letter shapes the same. In a very small study, serifs made no measurable difference to reading speed. They helped very slightly at the smallest sizes, probably because they push letters apart. The two fonts here differ in much more than serifs, which is why comparing them can\'t settle it.',['arditi'],{text:PRESETS[2][1],fonts:[SERIF,SANS],size:24,lead:1.45}],
+ ['Readability','Do serifs help?','Researchers drew one font with no serifs, small serifs and larger ones, keeping the letter shapes the same. In a very small study, serifs made no measurable difference to reading speed. They helped very slightly at the smallest sizes, probably because they push letters apart. The two fonts here differ in more than their serifs.',['arditi'],{text:PRESETS[2][1],fonts:[SERIF,SANS],size:24,lead:1.45}],
  ['Style','One shape, four letters','In many plain fonts b, d, p and q are one shape, flipped or turned. Pisar puts flat feet on d, p and q and leaves b bare, so no letter is a copy of another. Typewriter fonts do something similar with their slabs.',[],{text:'bd pq\nquad bid dip',fonts:[['pisar'],SANS],size:56}],
  ['Style','Bold without the shove','In most fonts bold is wider, so making a word bold moves everything after it. Pisar keeps the same widths. Press Bold a few times and watch where the lines end.',[],{text:'57 of 75 files selected\nSave Changes',fonts:[['pisar'],SANS],size:38}],
  ['Style','A worn ribbon','Rough edges say "old document" before you read a word. They also eat the small details that keep letters apart. The wear here is an effect. Press Worn ribbon to take it off.',[],{text:'Dear Sir, 18 Hill Rd\nIl1 O0 B8 S5',fonts:[TYPED,['pisar']],size:44,worn:true}]];

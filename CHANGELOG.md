@@ -20,6 +20,8 @@
 - You now type directly on the playground's sheets, and the separate text box is gone. Its controls take less room.
 - **Catch the letter**, a game in the playground: a letter flashes, you say what it was, and you find out right away. Choose 12 to 60 turns, replay a letter, and get a new random set of letters each game. The results show which letters you mixed up in each font. Scores stay in the browser.
 - **A small book of letters** replaces the playground's history lessons: six spreads with real pages, from Gutenberg to a 1929 reading machine.
+- Shorter, plainer notes in the playground, device check page, specimen page and README.
+- The device check page no longer jumps on a phone when you press **Copy results**.
 - Contributor guide added in `CONTRIBUTING.md`.
 - The README's pictures show the current letters on off-white, and `tools/proof.py` now draws them.
 - `1 0 8 B a` redrawn to lower their lookalike scores. All five M1 targets were met in Regular. The more open `8` now puts `B8` 0.1 over its target. `t` and `1` became more alike.

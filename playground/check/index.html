@@ -47,7 +47,7 @@ button{cursor:pointer;font-weight:700}button[aria-pressed=true],#copy{background
 </style></head><body>
 <h1>Pisar device check</h1>
 <p>This page shows how the Pisar fonts look on the device in front of you. It measures what it can, then asks you about the rest. It takes about five minutes.</p>
-<p>Your answers stay on this page. Nothing is sent anywhere. If you are helping us test, the end of the page says where to post the results.</p>
+<p>Your answers stay on this page. If you are helping us test, the end of the page says where to post the results.</p>
 <p><label>Device and system version <input id="device" placeholder="Pixel 8, Android 16"></label></p>
 
 <section><h2>Measured for you</h2><table id="measured"></table></section>
@@ -77,7 +77,7 @@ button{cursor:pointer;font-weight:700}button[aria-pressed=true],#copy{background
 <p>On a computer, skip this one. On a phone or tablet, copy your results first, in case the page reloads. Then open the device's settings, make text bigger, and come back.</p>
 <div class="device">Device font: Il1 O0 B8 rn m</div><div class="device pisar">Pisar: Il1 O0 B8 rn m</div></section>
 
-<section><h2>Results</h2><p>To send them to us, paste them into a <a href="https://github.com/rhoekstr/pisar/issues/new">new GitHub issue</a>, with screenshots of section 1. You need a free account. Issues are public, and the results include your browser and window size.</p>
+<section><h2>Results</h2><p>To send them to us, paste them into a <a href="https://github.com/rhoekstr/pisar/issues/new">new GitHub issue</a>, with screenshots of section 1. You need a free GitHub account, and issues are public. The results include your browser and window size.</p>
 <p><button type="button" id="copy">Copy results</button> <span id="copied" role="status"></span></p><textarea id="results" readonly aria-label="Results"></textarea></section>
 
 <script>
@@ -96,7 +96,7 @@ $('pair').innerHTML='<div>Quiet Mode is on. <b>111 of 180 files</b> are <i>still
 /* Every letter should be a whole number of grid steps wide. A device that rounds widths breaks that. */
 function widths(rendering){
   const N=40,holder=document.createElement('div'),spans=[];
-  holder.className='exact';holder.style.cssText=`position:absolute;visibility:hidden;white-space:nowrap;text-rendering:${rendering}`;
+  holder.className='exact';holder.style.cssText=`position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;white-space:nowrap;text-rendering:${rendering}`;
   for(const size of [12,14,15,17,22])for(const f of FAMILIES)for(const s of STYLES)for(const c of 'lrnAm01'){
     const e=document.createElement('span');e.style.cssText=css(f,s,size)+';position:absolute';e.textContent=c.repeat(N);
     e.should=(f===FAMILIES[1]?4:UNITS[c])*.15*size;e.what=`${c} in ${f} ${s[0]} at ${size} px`;holder.append(e);spans.push(e)}
